@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "fudeazeSupport.app"
-               BlueprintName = "fudeazeSupport"
-               ReferencedContainer = "container:fudeazeSupport.xcodeproj">
+               BuildableName = "FudEazeSupport.app"
+               BlueprintName = "FudEazeSupport"
+               ReferencedContainer = "container:FudEazeSupport.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "00E356ED1AD99517003FC87E"
-               BuildableName = "fudeazeSupportTests.xctest"
-               BlueprintName = "fudeazeSupportTests"
-               ReferencedContainer = "container:fudeazeSupport.xcodeproj">
+               BuildableName = "FudEazeSupportTests.xctest"
+               BlueprintName = "FudEazeSupportTests"
+               ReferencedContainer = "container:FudEazeSupport.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "fudeazeSupport.app"
-            BlueprintName = "fudeazeSupport"
-            ReferencedContainer = "container:fudeazeSupport.xcodeproj">
+            BuildableName = "FudEazeSupport.app"
+            BlueprintName = "FudEazeSupport"
+            ReferencedContainer = "container:FudEazeSupport.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -72,9 +72,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "fudeazeSupport.app"
-            BlueprintName = "fudeazeSupport"
-            ReferencedContainer = "container:fudeazeSupport.xcodeproj">
+            BuildableName = "FudEazeSupport.app"
+            BlueprintName = "FudEazeSupport"
+            ReferencedContainer = "container:FudEazeSupport.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

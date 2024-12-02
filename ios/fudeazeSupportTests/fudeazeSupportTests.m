@@ -7,11 +7,11 @@
 #define TIMEOUT_SECONDS 600
 #define TEXT_TO_LOOK_FOR @"Welcome to React"
 
-@interface fudeazeSupportTests : XCTestCase
+@interface FudEazeSupportTests : XCTestCase
 
 @end
 
-@implementation fudeazeSupportTests
+@implementation FudEazeSupportTests
 
 - (BOOL)findSubviewInView:(UIView *)view matching:(BOOL (^)(UIView *view))test
 {

@@ -1,4 +1,4 @@
-package com.fudeazesupport
+package com.fudeaze.support
 
 import android.app.Application
 import com.facebook.react.PackageList

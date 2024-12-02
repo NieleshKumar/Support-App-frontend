@@ -14,7 +14,7 @@ if linkage != nil
   use_frameworks! :linkage => linkage.to_sym
 end
 
-target 'fudeazeSupport' do
+target 'FudEazeSupport' do
   config = use_native_modules!
 
   use_react_native!(
@@ -23,7 +23,7 @@ target 'fudeazeSupport' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
-  target 'fudeazeSupportTests' do
+  target 'FudEazeSupportTests' do
     inherit! :complete
     # Pods for testing
   end
