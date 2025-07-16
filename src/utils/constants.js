@@ -73,3 +73,109 @@ export const EFFECTS = {
 
   }
 }
+
+// export const BASE_URL = "http://65.0.71.199/"
+export const BASE_URL = "http://10.0.2.2:3000/"
+// export const BASE_URL = "https://www.fudeaze.com/"
+export const WORKER_URL = "https://updatemenu.p-vams-kiran.workers.dev/"
+export const GET_CHAT_URL = "https://pub-5cde4534d2f7408caf448dff3ea19539.r2.dev/"
+export const ORDER_CHAT_URL = "https://order-management.p-vams-kiran.workers.dev/"
+
+export const availableLanguages = [
+  { label: 'English', value: 'english' },
+  { label: 'Hindi', value: 'hindi' },
+  { label: 'Telugu', value: 'telugu' },
+  { label: 'Tamil', value: 'tamil' },
+  { label: 'Malayalam', value: 'malayalam' },
+  { label: 'Kannada', value: 'kannada' },
+  { label: 'Punjabi', value: 'punjabi' },
+  { label: 'Bengali', value: 'bengali' },
+  { label: 'Marathi', value: 'marathi' },
+  { label: 'Gujarati', value: 'gujarati' },
+  { label: 'Urdu', value: 'urdu' },
+  
+];
+
+export const languageMapping = {
+  english: 'English',
+  hindi: 'Hindi',
+  telugu: 'Telugu',
+  tamil: 'Tamil',
+  malayalam: 'Malayalam',
+  kannada: 'Kannada',
+  punjabi: 'Punjabi',
+  bengali: 'Bengali', 
+  marathi: 'Marathi',
+  gujarati: 'Gujarati',
+  urdu: 'Urdu',
+}
+
+export const rupeeSymbol = "₹"
+
+
+export const rejectReasons = [
+  "Kitchen Busy",
+  "Item unavailable",
+  "App issue",
+  "Customer requested cancellation",
+  "Safety issue",
+  "Incorrect order",
+  "Other"
+]
+
+export const refundOptions = [
+  "Full(Food and delivey charges)",
+  "Only food charges",
+  "Enter manually"
+]
+
+export const RUSH_HOUR = "rushHour"
+export const RESTAURANT_REVIEW = "restaurantReview"
+export const RIDER_REVIEW = "riderReview"
+export const ORDER_STATUS = "orderStatus"
+export const ORDER_DELAY = "orderDelay"
+export const ORDER_CHAT = 'orderChat'
+
+
+export const getChatUrl  = (orderId) => {
+  return `${GET_CHAT_URL}${orderId}/chat.json`
+}
+
+export const reportIssues = [
+  {label: "Issue with customer", value: 'customerIssue'},
+  {label: "Issue with Rider", value: 'riderIssue'},
+  {label: "App related", value: 'appRelated'},
+  {label: "Payment", value: "payments"},
+  {label : "Account", value: "account"}
+]
+
+export const REPORT_IMAGE_COUNT = 6
+export const MIN_WITHDRAW_AMOUNT = 1000
+
+export const notificationRoutes = {
+  [RUSH_HOUR] : 'RushhourRestaurant',
+  [RESTAURANT_REVIEW] : 'RestaurantReview',
+  [RIDER_REVIEW] : 'Review',
+  [ORDER_STATUS] : 'IncomingOrder',
+  [ORDER_CHAT]: 'Chat'
+}
+
+export const NOTIFICATION_CONSTANTS = {
+  title : "You have a new notification"
+}
+
+export const orderConstants = {
+  ACCEPTED: "ACCEPTED",
+  REJECTED: "REJECTED",
+  DELIVERED: "DELIVERED",
+  PREPARING: "PREPARING",
+  PREPARED: "PREPARED",
+  CANCELLED: "CANCELLED",
+  PICKED: "PICKED",
+  ASSIGNED: "ASSIGNED",
+  ARRIVED: "ARRIVED",
+  WATING: 'WAITING',
+  INCOMINGORDER: "INCOMINGORDER",
+  REFUNDED: "REFUNDED",
+  PENDING: "PENDING"
+}

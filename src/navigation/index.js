@@ -1,6 +1,6 @@
 import React from 'react';
 import { Provider as PaperProvider } from 'react-native-paper';
-import { AuthProvider } from './AuthProvider';
+import { AuthProvider } from '../Context/AuthProvider';
 import Routes from './Routes';
 
 /**

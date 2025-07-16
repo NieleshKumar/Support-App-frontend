@@ -1,24 +1,54 @@
 import React, { useState, useContext } from 'react';
-import { View, StyleSheet } from 'react-native';
-import { Title, IconButton } from 'react-native-paper';
+import { View, StyleSheet, ActivityIndicator } from 'react-native';
+import { Title, IconButton, Text } from 'react-native-paper';
 import FormInput from '../components/FormInput';
 import FormButton from '../components/FormButton';
-import { AuthContext } from '../navigation/AuthProvider';
+import { AuthContext } from '../Context/AuthProvider';
+import { toast } from '../utils/utilities';
+import { useAuthApi } from '../Api/useAuthApi';
+import DropDownPicker from 'react-native-dropdown-picker';
+import { availableLanguages, languageMapping } from '../utils/constants';
+import { scale } from '../utils/scaling';
 
 export default function SignupScreen({ navigation }) {
-  const [email, setEmail] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState(null);
+  const [languages, setLanguages] = useState(availableLanguages);
 
-  const { register } = useContext(AuthContext);
+  const { register } = useAuthApi()
+
+
+  const handleRegister = async () => {
+    if(!phoneNumber || !password){
+      toast('Please enter phone number and password', 'error')
+      return
+    }
+    if(!value){
+      toast('Please select at least one language', 'error')
+      return
+    }
+    setLoading(true);
+    const res = await register(phoneNumber, password);
+    if(res){
+      toast('Registered Successfully', 'success')
+      navigation.goBack();
+    }else{
+      toast('Registration Failed', 'error')
+    }
+    setLoading(false);
+  };
 
   return (
     <View style={styles.container}>
       <Title style={styles.titleText}>Register to chat</Title>
       <FormInput
-        labelName='Email'
-        value={email}
+        labelName='Phone Number'
+        value={phoneNumber}
         autoCapitalize='none'
-        onChangeText={userEmail => setEmail(userEmail)}
+        onChangeText={phoneNumber => setPhoneNumber(phoneNumber)}
       />
       <FormInput
         labelName='Password'
@@ -26,11 +56,30 @@ export default function SignupScreen({ navigation }) {
         secureTextEntry={true}
         onChangeText={userPassword => setPassword(userPassword)}
       />
+      <View style={{marginVertical: scale(10), maxWidth: '70%'}}>
+        <Text style={{marginBottom: scale(10)}}>Select Languages known</Text>
+       <DropDownPicker
+        open={open}
+        value={value}
+        items={languages}
+        setOpen={setOpen}
+        setValue={setValue}
+        setItems={setLanguages}
+        multiple={true}
+        placeholder='Select Languages'
+        translation={{
+          SELECTED_ITEMS_COUNT_TEXT: `${value?.map(lang => languageMapping[lang])?.join(', ')}`,
+        }}
+        closeOnBackPressed={true}
+        closeAfterSelecting={true}
+        showBadgeDot={true}
+      />
+      </View>
       <FormButton
-        title='Signup'
+        title={loading ? <ActivityIndicator size='large' color='white' /> : 'Signup'}
         modeValue='contained'
         labelStyle={styles.loginButtonLabel}
-        onPress={() => register(email, password)}
+        onPress={handleRegister}
       />
       <IconButton
         icon='keyboard-backspace'

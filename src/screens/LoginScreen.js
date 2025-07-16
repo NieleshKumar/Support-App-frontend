@@ -3,22 +3,40 @@ import { View, StyleSheet } from 'react-native';
 import { Title } from 'react-native-paper';
 import FormInput from '../components/FormInput';
 import FormButton from '../components/FormButton';
-import { AuthContext } from '../navigation/AuthProvider';
+import { AuthContext } from '../Context/AuthProvider';
+import { toast } from '../utils/utilities';
+import { useAuthApi } from '../Api/useAuthApi';
 
 export default function LoginScreen({ navigation }) {
-  const [email, setEmail] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const { login } = useContext(AuthContext);
+  const {login} = useAuthApi()
+
+  const handleLogin = async () => {
+   if(!phoneNumber || !password){
+     toast('Please enter phone number and password', 'error')
+     return
+   }
+   setLoading(true);
+    try {
+      const resp =await login(phoneNumber, password)
+      
+    } catch (e) {
+      console.log(e);
+    }
+    setLoading(false);
+  };
 
   return (
     <View style={styles.container}>
-      <Title style={styles.titleText}>Welcome to Chat app</Title>
+      <Title style={styles.titleText}>Welcome to FudEaze support</Title>
       <FormInput
-        labelName='Email'
-        value={email}
+        labelName='Phone Number'
+        value={phoneNumber}
         autoCapitalize='none'
-        onChangeText={userEmail => setEmail(userEmail)}
+        onChangeText={userEmail => setPhoneNumber(userEmail)}
       />
       <FormInput
         labelName='Password'
@@ -29,8 +47,9 @@ export default function LoginScreen({ navigation }) {
       <FormButton
         title='Login'
         modeValue='contained'
-        labelStyle={styles.loginButtonLabel}
-        onPress={() => login(email, password)}
+        disabled={phoneNumber.length > 0 && password.length > 0 ? false : true}
+        labelStyle={[styles.loginButtonLabel, {opacity: phoneNumber.length > 0 && password.length > 0 ? 1 : 0.5}]}
+        onPress={handleLogin}
       />
       <FormButton
         title='New user? Join here'

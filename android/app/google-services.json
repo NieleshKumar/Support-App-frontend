@@ -1,0 +1,86 @@
+{
+  "project_info": {
+    "project_number": "95471683918",
+    "project_id": "fudeaze-4f3ec",
+    "storage_bucket": "fudeaze-4f3ec.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:95471683918:android:246145590552583efef61f",
+        "android_client_info": {
+          "package_name": "com.fudeaze"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJewmhKdX7Aj7CMDlwrqEyH3MKAECFPlA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:95471683918:android:d0c6a9892e394467fef61f",
+        "android_client_info": {
+          "package_name": "com.fudeaze.restaurant"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJewmhKdX7Aj7CMDlwrqEyH3MKAECFPlA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:95471683918:android:abaf8376e55e3c58fef61f",
+        "android_client_info": {
+          "package_name": "com.fudeaze.rider"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJewmhKdX7Aj7CMDlwrqEyH3MKAECFPlA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:95471683918:android:828f8033e5291902fef61f",
+        "android_client_info": {
+          "package_name": "com.fudeaze.support"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJewmhKdX7Aj7CMDlwrqEyH3MKAECFPlA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,112 @@
+import { useContext } from "react";
+import { AuthContext } from "../Context/AuthProvider";
+import useApiClient from "../utils/ApiConstants";
+import { toast } from "../utils/utilities";
+import messaging from "@react-native-firebase/messaging";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+
+export function useOrderApi() {
+
+    const {  user, setUser } = useContext(AuthContext)
+
+    const {ApiClient} = useApiClient()
+
+  const login = async (phoneNumber, password) => {
+    let fcmToken = await messaging().getToken()
+    try {
+      const res = await ApiClient.post('/customerSupportAuth/login', {phoneNumber, password, fcmToken})
+      if(res?.status === 200){
+        setUser(res.data)
+        await AsyncStorage.setItem('user', JSON.stringify(res.data))
+        toast('Login Successfully', 'success')
+        return true
+      }else{
+        toast('Login Failed', 'error')
+        return false
+      }
+    } catch (e) {
+      toast('Login Failed', 'error')
+      console.log(e);
+      return false
+    }
+  };
+
+  const cancelOrder = async (orderId, reason) => {
+    try {
+      const res = await  ApiClient.put('/orders/cancelOrder',{
+        orderId,
+        reason
+      })
+      return res.status === 200
+    } catch (e) {
+      return false
+    }
+  };
+
+
+  const orderPrepared = async (orderId) => {
+    try {
+      const res = await  ApiClient.put('/orders/orderPrepared',{
+        orderId
+      })
+      return res.status === 200
+    } catch (e) {
+      return false
+    }
+  };
+
+
+  const assignExternalRider = async ({
+    orderId, otp
+  }) => {
+
+    try {
+      const res = await ApiClient.put('/orders/assignExternalRider',{
+        orderId,
+        otp
+      })
+      return res.status === 200
+    } catch (e) {
+      return false
+    }
+  }
+  const deliverOrderExternal = async ({
+    orderId
+  }) => {
+
+    try {
+      const res = await ApiClient.put('/orders/deliverOrderExternal',{
+        orderId
+      })
+      return res.status === 200
+    } catch (e) {
+      return false
+    }
+  }
+
+  const getOrderInfo = async (orderId) => {
+    return new Promise((resolve, reject) => {
+      console.log(orderId)
+      ApiClient.get(`orders/orderInfo/${orderId}`)
+      .then(res => {
+        resolve(res?.data?.order)
+        setLoading(false)
+      }).catch(err => {
+        reject(err)
+      })
+    })
+  }
+  
+
+
+  return {
+    login,
+    cancelOrder,
+    orderPrepared,
+    assignExternalRider,
+    deliverOrderExternal,
+    getOrderInfo
+   
+  };
+}
