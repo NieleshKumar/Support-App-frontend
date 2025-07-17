@@ -6,9 +6,10 @@ import {AppRegistry} from 'react-native';
 import App from './src/App';
 import {name as appName} from './app.json';
 import messaging from '@react-native-firebase/messaging';
-import { ORDER_CHAT } from './src/utils/constants';
-import notifee, { AndroidCategory, AndroidImportance } from '@notifee/react-native';
+import { NO_RIDER, ORDER_CHAT, orderInfoUrl } from './src/utils/constants';
+import notifee, { AndroidCategory, AndroidImportance, AndroidVisibility } from '@notifee/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
 
 
 
@@ -70,6 +71,66 @@ messaging().setBackgroundMessageHandler(async remoteMessage => {
           }
         },
       });
+    }
+    if (incomingData?.type === NO_RIDER) {
+      try {
+        let token = incomingData?.data?.token
+        let orderId = incomingData?.data?.id
+        let resp = await axios.get(`${orderInfoUrl}/${orderId}`,{headers: {Authorization: token}})
+        if(resp.status !== 200){return}
+  
+  
+        const channelId = await notifee.createChannel({
+          id: 'incoming_order3',
+          name: 'Important Notifications',
+          importance: AndroidImportance.HIGH,
+          category: AndroidCategory.CALL,
+          sound: 'incoming_order',
+          loopSound: true,
+      });
+        let remoteMessage = incomingData?.data
+        remoteMessage['data']=resp.data?.order
+        notifee.displayNotification({
+          title: '<b> New Incoming order</b>',
+          body: remoteMessage?.message,
+          sound: 'incoming_order',
+          id: 'incoming_order3',
+          data: remoteMessage,
+        android: {
+          channelId,
+          smallIcon: 'ic_launcher', // optional, defaults to 'ic_launcher'.
+          visibility: AndroidVisibility.PUBLIC,
+          importance: AndroidImportance.HIGH,
+          category: AndroidCategory.CALL,
+          sound: 'incoming_order',
+          loopSound: true,
+          // pressAction is needed if you want the notification to open the app when pressed
+          pressAction: {
+            id: 'default',    
+          },
+          fullScreenAction:{
+          
+              // // For custom component:
+              // id: 'default',
+              // mainComponent: 'custom-component',
+        
+              // For Android Activity other than the default:
+              visibility: AndroidVisibility.PUBLIC,
+              importance: AndroidImportance.HIGH,
+              category: AndroidCategory.CALL,
+              id: 'full-screen',
+              launchActivity: 'com.fudeaze.support.MainActivity',
+              
+          },
+          lightUpScreen: true,
+          
+  
+        },
+        });
+        const res = await AsyncStorage.setItem("noRider", JSON.stringify(incomingData?.data ?? {}))
+      } catch (error) {
+        console.log('error',error)
+      }
     }
   });
 

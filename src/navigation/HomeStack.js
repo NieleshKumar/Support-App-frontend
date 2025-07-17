@@ -9,6 +9,7 @@ import { AuthContext } from '../Context/AuthProvider';
 import { useAuthApi } from '../Api/useAuthApi';
 import colors from '../utils/colors';
 import OrderScreen from '../screens/OrderScreen';
+import NoRiderScreen from '../screens/NoRiderScreen';
 
 const ChatAppStack = createStackNavigator();
 const ModalStack = createStackNavigator();
@@ -17,12 +18,13 @@ const ModalStack = createStackNavigator();
  * All chat app related screens
  */
 
-function ChatApp({navigation}) {
-  
-  const {logout} = useAuthApi()
+function ChatApp({ navigation }) {
+
+  const { logout } = useAuthApi()
 
   return (
     <ChatAppStack.Navigator
+    initialRouteName='NoRider'
       screenOptions={{
         headerStyle: {
           backgroundColor: '#6646ee'
@@ -37,7 +39,7 @@ function ChatApp({navigation}) {
         name='Home'
         component={HomeScreen}
         options={({ navigation }) => ({
-          
+
           headerRight: () => (
             <IconButton
               icon='power'
@@ -50,25 +52,46 @@ function ChatApp({navigation}) {
         })}
       />
       <ChatAppStack.Screen
-  name='Room'
-  component={RoomScreen}
-  options={({ route, navigation }) => ({
-    title: route.params.title,
-    headerRight: () => (
-      <Button
-        mode='contained'
-        contentStyle={{ backgroundColor: 'white' }}
-        labelStyle={{ color: colors.primary }}
-        style={{ marginRight: 10, backgroundColor: 'red' }}
-        onPress={() =>
-          navigation.navigate('Order', { thread: route.params })
-        }
-      >
-        View order
-      </Button>
-    ),
-  })}
-/>
+        name='Room'
+        component={RoomScreen}
+        options={({ route, navigation }) => ({
+          title: route.params.title,
+          headerRight: () => (
+            <Button
+              mode='contained'
+              contentStyle={{ backgroundColor: 'white' }}
+              labelStyle={{ color: colors.primary }}
+              style={{ marginRight: 10, backgroundColor: 'red' }}
+              onPress={() =>
+                navigation.navigate('Order', { thread: route.params })
+              }
+            >
+              View order
+            </Button>
+          ),
+        })}
+      />
+      <ChatAppStack.Screen
+        name='NoRider'
+        component={NoRiderScreen}
+        options={({ route, navigation }) => ({
+          headerShown: false,
+          title: route?.params?.title,
+          // headerRight: () => (
+          //   <Button
+          //     mode='contained'
+          //     contentStyle={{ backgroundColor: 'white' }}
+          //     labelStyle={{ color: colors.primary }}
+          //     style={{ marginRight: 10, backgroundColor: 'red' }}
+          //     onPress={() =>
+          //       navigation.navigate('Order', { thread: route.params })
+          //     }
+          //   >
+          //     View order
+          //   </Button>
+          // ),
+        })}
+      />
       <ChatAppStack.Screen
         name='Order'
         component={OrderScreen}
@@ -77,8 +100,8 @@ function ChatApp({navigation}) {
           headerRight: () => (
             <Button
               mode='contained'
-              contentStyle={{backgroundColor: 'white'}}
-              labelStyle={{color: colors.primary}}
+              contentStyle={{ backgroundColor: 'white' }}
+              labelStyle={{ color: colors.primary }}
               background={'white'}
               style={{ marginRight: 10, backgroundColor: 'red' }}
               onPress={() => navigation.navigate('Order', { thread: route })}
@@ -86,7 +109,7 @@ function ChatApp({navigation}) {
               View order
             </Button>
           ),
-         
+
         })}
       />
     </ChatAppStack.Navigator>
@@ -100,7 +123,7 @@ export default function HomeStack() {
       <ModalStack.Screen name='AddRoom' component={AddRoomScreen} />
       <ModalStack.Screen name='Order' component={OrderScreen} options={{
         headerShown: true,
-      }}/>
+      }} />
     </ModalStack.Navigator>
   );
 }

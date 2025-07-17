@@ -135,6 +135,7 @@ export const RIDER_REVIEW = "riderReview"
 export const ORDER_STATUS = "orderStatus"
 export const ORDER_DELAY = "orderDelay"
 export const ORDER_CHAT = 'orderChat'
+export const NO_RIDER = 'orderChat'
 
 
 export const getChatUrl  = (orderId) => {
@@ -179,3 +180,5 @@ export const orderConstants = {
   REFUNDED: "REFUNDED",
   PENDING: "PENDING"
 }
+
+export const orderInfoUrl = `${BASE_URL}orders/orderInfo`
