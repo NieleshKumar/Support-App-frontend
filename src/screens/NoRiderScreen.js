@@ -8,12 +8,15 @@ import colors from '../utils/colors'
 import { scale } from '../utils/scaling'
 import { Icon } from 'react-native-elements'
 import BlinkingXIcon from './components/BlinkingXIcon'
+import { useOrderApi } from '../Api/useOrderApi'
+import { toast } from '../utils/utilities'
 
 const fontColor = { color: 'white' }
 
 const NoRiderScreen = () => {
     const navigation = useNavigation()
     const { ApiClient } = useApiClient()
+    const {acceptNoRiderTicket} = useOrderApi()
     const route = useRoute()
     const loading = false
     const [orderData, setOrderData] = React.useState(fakeOrder)
@@ -30,7 +33,31 @@ const NoRiderScreen = () => {
 
 
     const slideConfirmed = () => {
+        acceptNoRiderTicket({
+            orderId: orderData?._id,
+            accepted: true
+        }).then(res => {
+            toast("Accepted Successfully", 'success')
+        }).catch(err => {
+            toast("Failed to accept", 'error')
+        }).finally(() => {
+            navigation.navigate('Home')
+        
+        })
+    }
 
+    const slideRejected = () => {
+        acceptNoRiderTicket({
+            orderId: orderData?._id,
+            accepted: true
+        }).then(res => {
+            toast("Rejected Successfully", 'success')
+        }).catch(err => {
+            toast("Failed to update", 'error')
+        }).finally(() => {
+            navigation.navigate('Home')
+        
+        })
     }
 
     return (
@@ -97,6 +124,7 @@ const NoRiderScreen = () => {
                 }}
                 loading={loading}
                 onSlideConfirmed={slideConfirmed}
+                onSlideRejected={slideRejected}
                 //   confirmedTipText={'Accepted'}
                 unconfimredTipText={'Accept'}
                 unconfirmedTipTextStyle={{

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useMemo } from 'react';
 import { View, StyleSheet, FlatList, TouchableOpacity, Text, Alert } from 'react-native';
 import { List, Divider, Searchbar } from 'react-native-paper';
 import Loading from '../components/Loading';
@@ -14,6 +14,8 @@ import { toast } from '../utils/utilities';
 import notifee, { AndroidCategory, AndroidImportance } from '@notifee/react-native';
 import { Button, Icon } from 'react-native-elements';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import SlidingTabBar from './components/SlidingTabBar';
+import Accordion from './components/Accordion';
 
 export default function HomeScreen({ navigation }) {
   // useStatsBar('light-content');
@@ -21,46 +23,48 @@ export default function HomeScreen({ navigation }) {
   const [threads, setThreads] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
-  const { user, setUser, chatMessages, setChatMessages, setChatRooms, chatRooms } = useContext(AuthContext);
+  const { user, setUser, chatMessages, setChatMessages, setChatRooms, chatRooms, tickets, setTickets } = useContext(AuthContext);
+  const [activeTab, setActiveTab] = useState(0)
 
   const [isAvailable, setIsAvailable] = useState(user?.available)
 
-  const {toggleAvailable, getSupportTickets} = useAuthApi()
+  const { toggleAvailable, getSupportTickets } = useAuthApi()
 
-  
-  
+
   const handleGetTickets = () => {
     setLoading(true)
     getSupportTickets().then((res) => {
       setLoading(false)
     }).catch(err => {
       toast('Something went wrong', 'error')
+    }).finally(() => {
+      setLoading(false)
     })
   }
-  
-  
-    useEffect(() => {
-      if(!Object.keys([]?? {})?.length){   
-        handleGetTickets()
-      }
-    }, [])
+
 
   useEffect(() => {
-    if(Object.keys(chatRooms)?.length){
-      let threads = Object.values(chatRooms)
-      setThreads(threads)
-    }
-    
-  }, [chatRooms]);
+    // if (!Object.keys([] ?? {})?.length) {
+    handleGetTickets()
+    // }
+  }, [])
 
- 
+  // useEffect(() => {
+  //   if (Object.keys(chatRooms)?.length) {
+  //     let threads = Object.values(chatRooms)
+  //     // setThreads(threads)
+  //   }
+
+  // }, [chatRooms]);
+
+
   const handleAvailable = async (available) => {
     const res = await toggleAvailable(available)
-    if(res){
-      setUser({...user, status: isAvailable ? "AVAILABLE" : "OFFLINE", available: isAvailable})
+    if (res) {
+      setUser({ ...user, status: isAvailable ? "AVAILABLE" : "OFFLINE", available: isAvailable })
       toast('Availability Updated', 'success')
       setIsAvailable(available)
-    }else{
+    } else {
       // setIsAvailable(!isAvailable)
       toast('Failed to update availability', 'error')
     }
@@ -75,7 +79,7 @@ export default function HomeScreen({ navigation }) {
       let orderNumber = initialNotification?.notification?.data?.data?.messageData?.chatData?.orderNumber
       if (!orderNumber) { return }
 
-      navigation.navigate('Room', { id: _id, id:item?.id, orderNumber: orderNumber, title : initialNotification?.notification?.data?.title })
+      navigation.navigate('Room', { id: _id, id: item?.id, orderNumber: orderNumber, title: initialNotification?.notification?.data?.title })
     }
   }
 
@@ -83,30 +87,28 @@ export default function HomeScreen({ navigation }) {
     checkNotificationOrders()
   }, [])
 
-
-  const updateChat = async(incomingData) => {
+  const updateChat = async (incomingData) => {
     const orderId = incomingData?.data?._id;
-  if (!orderId) return;
+    if (!orderId) return;
 
-  const message = incomingData?.data?.messageData?.chatData;
-  if (!message) return;
+    const message = incomingData?.data?.messageData?.chatData;
+    if (!message) return;
 
-  setChatMessages(prevMessages => ({
-    ...prevMessages,
-    [orderId]: [...(prevMessages[orderId] || []), message]
-  }));
+    setChatMessages(prevMessages => ({
+      ...prevMessages,
+      [orderId]: [...(prevMessages[orderId] || []), message]
+    }));
   }
-
 
   useEffect(() => {
     const unsubscribe = messaging().onMessage(async remoteMessage => {
-      if(incomingData?.type === ORDER_CHAT){
+      if (incomingData?.type === ORDER_CHAT) {
         displayNotification(remoteMessage)
         let data = JSON.parse(remoteMessage?.data?.data ?? "{}")
         let newMessage = data?.data?.messageData?.chatData
         let orderId = data?.data?._id
         let messageCount = newMessage?.messageCount
-  
+
         let savedChat = await AsyncStorage.getItem(`chat-${orderId}`)
         let messages = savedChat?.length ? JSON.parse(savedChat) : []
         // Insert the newMessage in the correct position
@@ -131,69 +133,167 @@ export default function HomeScreen({ navigation }) {
     return unsubscribe;
   }, []);
 
+  const getname = (item) => {
+
+  }
+
+  const finalThreads = useMemo(() => {
+    let assignedTickets = tickets?.assignedTickets?.filter(thread => thread?.type === activeTab === 0 ? 'orderChat' : 'noRider')
+    let unassignedTickets = tickets?.unassignedTickets?.filter(thread => thread?.type === activeTab === 0 ? 'orderChat' : 'noRider')
+    return {
+      assignedTickets,
+      unassignedTickets
+    }
+    return tickets?.[activeTab === 0 ? 'assignedTickets' : 'unassignedTickets']?.filter(thread => thread)
+  }, [activeTab, tickets])
+
+
+  const onTabChange = () => {
+    setActiveTab(activeTab === 0 ? 1 : 0)
+  }
+
+  const ChatTab = () => {
+    return (
+      <>
+        <Searchbar
+          placeholder="Search"
+          onChangeText={setSearchQuery}
+          value={searchQuery}
+        />
+        <Accordion title={`Assigned (${finalThreads?.assignedTickets?.length ?? 0})`}>
+
+          <FlatList
+            data={finalThreads?.assignedTickets}
+            keyExtractor={item => item?._id ?? `${Math.random()}`}
+            ItemSeparatorComponent={() => <Divider />}
+            ListEmptyComponent={() => (
+
+              <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: scale(100) }}>
+                <Text style={{ fontSize: scale(20), fontWeight: 'bold', marginBottom: scale(10) }}>No support tickets found</Text>
+                <Button
+                  title='Get tickets'
+                  type='outline'
+                  titleStyle={{ color: colors.primary }}
+                  icon={<Icon name='refresh' style={{ marginLeft: scale(20) }} color={colors.primary} />}
+                  iconRight
+                  onPress={handleGetTickets}
+                />
+              </View>
+            )}
+            renderItem={({ item }) => {
+              let orderId = `${item?.orderNumber}` ?? ''
+              return (
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('Room', { _id: item.id, id: item?.id, orderNumber: item?.orderId, title: item?.title })}
+                >
+
+                  <List.Item
+                    title={
+                      <>
+                        <Text style={{ fontWeight: 700, fontSize: scale(18) }} >
+                          {' '}{orderId?.slice(0, orderId?.length - 4)}{' '}
+                        </Text>
+                        <Text style={{ backgroundColor: colors.darkgreen, color: 'white', padding: scale(5), borderRadius: scale(10), fontWeight: 700, fontSize: scale(25) }}>
+                          {orderId?.slice(orderId?.length - 4)}
+                        </Text>
+                      </>
+                    }
+                    description={item?.chatData?.text}
+                    titleNumberOfLines={1}
+                    titleStyle={styles.listTitle}
+                    descriptionStyle={styles.listDescription}
+                    descriptionNumberOfLines={1}
+                    style={{ backgroundColor: '#f5f5f5', ...EFFECTS.shadow, margin: 5, borderRadius: 10, padding: 10 }}
+                  >
+
+                  </List.Item>
+                </TouchableOpacity>
+              )
+            }}
+          />
+        </Accordion>
+        <Accordion title={`Un assigned (${finalThreads?.unassignedTickets?.length ?? 0})`}>
+
+          <FlatList
+            data={finalThreads?.unassignedTickets}
+            keyExtractor={item => item?._id ?? `${Math.random()}`}
+            ItemSeparatorComponent={() => <Divider />}
+            ListEmptyComponent={() => (
+
+              <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: scale(100) }}>
+                <Text style={{ fontSize: scale(20), fontWeight: 'bold', marginBottom: scale(10) }}>No support tickets found</Text>
+                <Button
+                  title='Get tickets'
+                  type='outline'
+                  titleStyle={{ color: colors.primary }}
+                  icon={<Icon name='refresh' style={{ marginLeft: scale(20) }} color={colors.primary} />}
+                  iconRight
+                  onPress={handleGetTickets}
+                />
+              </View>
+            )}
+            renderItem={({ item }) => {
+              let orderId = `${item?.orderNumber}` ?? ''
+              return (
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('Room', { _id: item.id, id: item?.id, orderNumber: item?.orderId, title: item?.title })}
+                >
+
+                  <List.Item
+                    title={
+                      <>
+                        <Text style={{ fontWeight: 700, fontSize: scale(18) }} >
+                          {' '}{orderId?.slice(0, orderId?.length - 4)}{' '}
+                        </Text>
+                        <Text style={{ backgroundColor: colors.darkgreen, color: 'white', padding: scale(5), borderRadius: scale(10), fontWeight: 700, fontSize: scale(25) }}>
+                          {orderId?.slice(orderId?.length - 4)}
+                        </Text>
+                      </>
+                    }
+                    description={item?.chatData?.text}
+                    titleNumberOfLines={1}
+                    titleStyle={styles.listTitle}
+                    descriptionStyle={styles.listDescription}
+                    descriptionNumberOfLines={1}
+                    style={{ backgroundColor: '#f5f5f5', ...EFFECTS.shadow, margin: 5, borderRadius: 10, padding: 10 }}
+                  >
+
+                  </List.Item>
+                </TouchableOpacity>
+              )
+            }}
+          />
+        </Accordion>
+      </>
+    )
+  }
+
   if (loading) {
     return <Loading />;
   }
 
-
-  const getname = (item) => {
-    
-  }
-
-  const finalThreads = threads?.filter(thread => thread)
-
   return (
     <View style={styles.container}>
-      <View style={{margin: scale(10), alignItems: 'center'}}>
+      <View style={{ margin: scale(10), alignItems: 'center' }}>
 
-      <LabeledSwitch 
+        <LabeledSwitch
           onColor={colors.primary}
           offColor={'red'}
           onText='ONLINE'
           offText='OFFLINE'
           value={isAvailable}
           setValue={handleAvailable}
-      />
+        />
       </View>
-      <Searchbar
-      placeholder="Search"
-      onChangeText={setSearchQuery}
-      value={searchQuery}
-    />
-      <FlatList
-        data={finalThreads}
-        keyExtractor={item => item?._id ?? `${Math.random()}`}
-        ItemSeparatorComponent={() => <Divider />}
-        ListEmptyComponent={() => (
-        
-          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: scale(100) }}>
-            <Text style={{ fontSize: scale(20), fontWeight: 'bold', marginBottom: scale(10) }}>No support tickets found</Text>
-            <Button
-              title='Get tickets'
-              type='outline'
-              titleStyle={{ color: colors.primary }}
-              icon={<Icon name='refresh' style={{marginLeft: scale(20)}} color={colors.primary} />}
-              iconRight
-              onPress={handleGetTickets}
-            />
-          </View>
-        )}
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            onPress={() => navigation.navigate('Room', { _id: item.id, id:item?.id, orderNumber: item?.orderId, title: item?.title })}
-          >
-            <List.Item
-              title={item?.title}
-              description={item?.chatData?.text}
-              titleNumberOfLines={1}
-              titleStyle={styles.listTitle}
-              descriptionStyle={styles.listDescription}
-              descriptionNumberOfLines={1}
-              style={{ backgroundColor: '#f5f5f5', ...EFFECTS.shadow, margin: 5, borderRadius: 10, padding: 10 }}
-            />
-          </TouchableOpacity>
-        )}
+      <SlidingTabBar
+        tabs={['Chat Support', 'No Rider']}
+        onTabChange={onTabChange}
+        tab1={
+          <ChatTab />
+        }
+        tab2={<ChatTab />}
       />
+
     </View>
   );
 }

@@ -1,0 +1,226 @@
+import { Dimensions, ScrollView, StyleSheet, Text, View } from 'react-native'
+import React from 'react'
+import { useNavigation, useRoute } from '@react-navigation/native'
+import useApiClient from '../utils/ApiConstants'
+import { useOrderApi } from '../Api/useOrderApi'
+import { fakeOrder } from '../utils/fakeOrder'
+import colors from '../utils/colors'
+import SlideToConfirm from './components/SlideToConfirm'
+import { scale } from '../utils/scaling'
+import BlinkingXIcon from './components/BlinkingXIcon'
+import BlinkingChatIcon from './components/BlinkingChatIcon'
+
+const fontColor = { color: 'white' }
+
+const ChatNeededScreen = () => {
+    const navigation = useNavigation()
+    const { ApiClient } = useApiClient()
+    const { acceptNoRiderTicket, acceptOrderChatTicket } = useOrderApi()
+    const loading = false
+    const route = useRoute()
+    const [orderData, setOrderData] = React.useState(fakeOrder)
+    const orderId = `${orderData?.orderId}`
+    const order = orderData
+
+    const slideConfirmed = () => {
+        acceptOrderChatTicket({
+            orderId: orderData?._id,
+            accepted: true
+        }).then(res => {
+            toast("Accepted Successfully", 'success')
+        }).catch(err => {
+            toast("Failed to accept", 'error')
+        }).finally(() => {
+            navigation.navigate('Home')
+
+        })
+    }
+
+    const slideRejected = () => {
+        acceptOrderChatTicket({
+            orderId: orderData?._id,
+            accepted: true
+        }).then(res => {
+            toast("Rejected Successfully", 'success')
+        }).catch(err => {
+            toast("Failed to update", 'error')
+        }).finally(() => {
+            navigation.navigate('Home')
+
+        })
+    }
+
+
+    return (
+        <View style={{
+            flex: 1,
+            backgroundColor: 'black'
+        }}>
+            <ScrollView style={{ ...styles.scrollView }} contentContainerStyle={{ alignItems: 'center', flex: 0.75, justifyContent: 'center' }}>
+                <View style={{ ...styles.borderContainer, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>
+                    <Text style={{ fontWeight: 700, fontSize: scale(20), color: colors.white }} >
+                        Order :
+                    </Text>
+                    <Text style={{ fontWeight: 700, fontSize: scale(22), color: colors.white }} >
+                        {' '}{orderId?.slice(0, orderId?.length - 4)}{' '}
+                    </Text>
+                    <Text style={{ backgroundColor: colors.darkgreen, color: 'white', padding: scale(5), borderRadius: scale(10), fontWeight: 700, fontSize: scale(30) }}>
+                        {orderId?.slice(orderId?.length - 4)}
+                    </Text>
+                </View>
+                <View style={{
+                    alignItems: 'center'
+                }}>
+                    <BlinkingChatIcon />
+                </View>
+                <Text style={{ fontWeight: 700, marginBottom: scale(10), fontSize: scale(20), textAlign: 'center', color: 'white' }} >
+                    Chat Support Needed !!
+                </Text>
+            </ScrollView>
+            <SlideToConfirm
+                sliderStyle={{
+                    width: Dimensions.get('screen').width * 0.95,
+                    position: 'absolute',
+                    bottom: 5,
+                    alignSelf: 'center',
+                    borderRadius: 50,
+                    paddingHorizontal: 20
+
+
+                }}
+                loading={loading}
+                onSlideConfirmed={slideConfirmed}
+                onSlideRejected={slideRejected}
+                //   confirmedTipText={'Accepted'}
+                unconfimredTipText={'Accept'}
+                unconfirmedTipTextStyle={{
+                    color: 'white',
+                    fontSize: 25
+                }}
+                confirmedTipTextStyle={{
+                    color: 'white',
+                    fontSize: 25
+                }}
+            />
+        </View>
+    )
+}
+
+export default ChatNeededScreen
+
+const styles = StyleSheet.create({
+    image: {
+        flex: 1,
+        // marginBottom: Platform === 'ios' ? height * 0.12 : height * 0.08
+    },
+    topContainer: {
+        backgroundColor: '#ffffffab',
+        flex: 0.3,
+        justifyContent: 'center',
+        alignItems: 'center'
+    },
+    lowerContainer: {
+        backgroundColor: '#ffffffab',
+        flex: 0.7
+    },
+    scrollView: {
+        //   backgroundColor: '#ffff'
+    },
+    barContainer: {
+        backgroundColor: '#ffff',
+        borderTopRightRadius: 30,
+        borderTopLeftRadius: 30
+    },
+    roundedBar: {
+        backgroundColor: '#E9E9E9',
+        width: '100%',
+        alignSelf: 'center',
+        height: 80,
+        borderRadius: 30,
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center'
+    },
+    iconContainer: {
+        backgroundColor: '#6FCF97',
+        width: 60,
+        height: 60,
+        borderRadius: 50,
+        marginLeft: 10,
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center'
+    },
+    textContainer: {
+        marginLeft: 15
+    },
+    borderContainer: {
+        borderBottomWidth: 1,
+        marginTop: 20,
+        paddingBottom: 20,
+        borderBottomColor: colors.fontSecondColor,
+        width: '90%',
+        marginBottom: 30,
+        alignSelf: 'center'
+    },
+    bold1: {
+        ...fontColor,
+        fontSize: 30,
+        marginVertical: '5%'
+
+    },
+    bold2: {
+        ...fontColor,
+        fontSize: 20,
+        fontWeight: '600'
+    },
+    normal: {
+        ...fontColor,
+        fontSize: 20
+    },
+    normal2: {
+        ...fontColor,
+        fontSize: 15
+    },
+    tableBottom: {
+        flexDirection: 'row',
+        borderTopColor: 'white',
+        borderWidth: 2,
+        width: '105%',
+        marginTop: '5%'
+
+    },
+    separator: {
+        width: 1,
+        height: '150%',
+        backgroundColor: 'white', // Set the color of the separator line
+    },
+    table: {
+        borderWidth: 2,
+        borderColor: 'white',
+        width: '90%',
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: '2%'
+    },
+    addressTable: {
+        borderWidth: 2,
+        borderColor: 'white',
+        width: '90%',
+        marginTop: '10%',
+        borderRadius: 5,
+        padding: 10
+    },
+    rejectBtn: {
+        position: 'absolute',
+        top: '10%',
+        right: '2%',
+        // height: '5%',
+        backgroundColor: 'red',
+        padding: '2%',
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: 10,
+        zIndex: 100
+    }
+})

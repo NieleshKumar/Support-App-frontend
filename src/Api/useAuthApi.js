@@ -8,7 +8,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export function useAuthApi() {
 
-    const {  user, setUser, chatMessages, setChatMessages, setChatRooms } = useContext(AuthContext)
+    const {  user, setUser, chatMessages, setChatMessages, setChatRooms,tickets,
+      setTickets } = useContext(AuthContext)
 
     const { orderClient, ApiClient } = useApiClient()
 
@@ -69,20 +70,23 @@ export function useAuthApi() {
 
   const getSupportTickets = () => {
     return new Promise((resolve, reject) => {
-      ApiClient.get('/customerSupport/tickets')
+      ApiClient.get(`/customerSupport/tickets/${user?._id}`)
       .then(res => {
-        let tickets = res?.data?.tickets ?? []
-        let tempChat = {}
-        tickets?.forEach(ticket => {
-          tempChat[ticket.id] = ticket
-        });
-        setChatRooms(tempChat)
-        if(!tickets?.length){
+        let newTickets = res?.data ?? tickets
+        setTickets(newTickets)
+
+        // let tempChat = {}
+        // tickets?.forEach(ticket => {
+        //   tempChat[ticket.id] = ticket
+        // });
+        // setChatRooms(tempChat)
+
+        if(!newTickets){
           toast('No tickets found', 'info')
         }
           resolve(true)
       }).catch(err => {
-        console.log(err)
+        console.log('err')
         resolve([])
       })
     })

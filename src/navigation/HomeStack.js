@@ -10,6 +10,7 @@ import { useAuthApi } from '../Api/useAuthApi';
 import colors from '../utils/colors';
 import OrderScreen from '../screens/OrderScreen';
 import NoRiderScreen from '../screens/NoRiderScreen';
+import ChatNeededScreen from '../screens/ChatNeededScreen';
 
 const ChatAppStack = createStackNavigator();
 const ModalStack = createStackNavigator();
@@ -24,7 +25,7 @@ function ChatApp({ navigation }) {
 
   return (
     <ChatAppStack.Navigator
-    initialRouteName='NoRider'
+    initialRouteName='Home'
       screenOptions={{
         headerStyle: {
           backgroundColor: '#6646ee'
@@ -77,19 +78,16 @@ function ChatApp({ navigation }) {
         options={({ route, navigation }) => ({
           headerShown: false,
           title: route?.params?.title,
-          // headerRight: () => (
-          //   <Button
-          //     mode='contained'
-          //     contentStyle={{ backgroundColor: 'white' }}
-          //     labelStyle={{ color: colors.primary }}
-          //     style={{ marginRight: 10, backgroundColor: 'red' }}
-          //     onPress={() =>
-          //       navigation.navigate('Order', { thread: route.params })
-          //     }
-          //   >
-          //     View order
-          //   </Button>
-          // ),
+          
+        })}
+      />
+      <ChatAppStack.Screen
+        name='ChatNeededScreen'
+        component={ChatNeededScreen}
+        options={({ route, navigation }) => ({
+          headerShown: false,
+          title: route?.params?.title,
+          
         })}
       />
       <ChatAppStack.Screen

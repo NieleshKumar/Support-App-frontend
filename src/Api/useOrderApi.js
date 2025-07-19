@@ -87,7 +87,7 @@ export function useOrderApi() {
 
   const getOrderInfo = async (orderId) => {
     return new Promise((resolve, reject) => {
-      console.log(orderId)
+      // console.log(orderId)
       ApiClient.get(`orders/orderInfo/${orderId}`)
       .then(res => {
         resolve(res?.data?.order)
@@ -97,6 +97,40 @@ export function useOrderApi() {
       })
     })
   }
+
+  const acceptNoRiderTicket = async ({orderId, accepted=false}) => {
+    return new Promise((resolve, reject) => {
+      ApiClient.post(`orders/acceptNoRiderSupport`,{
+        orderId, 
+        supportId: user?._id, 
+        accepted
+      })
+      .then(res => {
+        resolve(res?.data?.order)
+        setLoading(false)
+      }).catch(err => {
+        reject(err)
+      })
+    })
+  }
+
+  const acceptOrderChatTicket = async ({orderId, accepted=false}) => {
+    return new Promise((resolve, reject) => {
+      ApiClient.get(`orders/acceptOrderChatSupport`,{
+        orderId, 
+        supportId: user?._id, 
+        accepted
+      })
+      .then(res => {
+        resolve(res?.data?.order)
+        setLoading(false)
+      }).catch(err => {
+        reject(err)
+      })
+    })
+  }
+
+
   
 
 
@@ -106,7 +140,9 @@ export function useOrderApi() {
     orderPrepared,
     assignExternalRider,
     deliverOrderExternal,
-    getOrderInfo
+    getOrderInfo,
+    acceptNoRiderTicket,
+    acceptOrderChatTicket
    
   };
 }
