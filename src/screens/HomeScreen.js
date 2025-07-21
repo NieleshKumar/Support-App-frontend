@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useContext, useMemo } from 'react';
-import { View, StyleSheet, FlatList, TouchableOpacity, Text, Alert } from 'react-native';
+import { View, StyleSheet, FlatList, TouchableOpacity, Text, Alert, RefreshControl } from 'react-native';
 import { List, Divider, Searchbar } from 'react-native-paper';
 import Loading from '../components/Loading';
 import useStatsBar from '../utils/useStatusBar';
-import { EFFECTS, ORDER_CHAT, sampleThreads } from '../utils/constants';
+import { EFFECTS, NO_RIDER, ORDER_CHAT, sampleThreads } from '../utils/constants';
 import messaging from '@react-native-firebase/messaging'
 import LabeledSwitch from '../components/LabeledSwitch';
 import colors from '../utils/colors';
@@ -16,6 +16,8 @@ import { Button, Icon } from 'react-native-elements';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import SlidingTabBar from './components/SlidingTabBar';
 import Accordion from './components/Accordion';
+import { displayNotification } from '../../utilities/displayNotification';
+import { useOrderApi } from '../Api/useOrderApi';
 
 export default function HomeScreen({ navigation }) {
   // useStatsBar('light-content');
@@ -29,6 +31,8 @@ export default function HomeScreen({ navigation }) {
   const [isAvailable, setIsAvailable] = useState(user?.available)
 
   const { toggleAvailable, getSupportTickets } = useAuthApi()
+
+  const { getOrderInfo } = useOrderApi()
 
 
   const handleGetTickets = () => {
@@ -101,12 +105,17 @@ export default function HomeScreen({ navigation }) {
   }
 
   useEffect(() => {
+
+    messaging().getToken().then(token => console.log(token))
+
     const unsubscribe = messaging().onMessage(async remoteMessage => {
+      let incomingData = JSON.parse(remoteMessage?.data?.data ?? '{}')
+      console.log('type',incomingData?.type)
       if (incomingData?.type === ORDER_CHAT) {
         displayNotification(remoteMessage)
         let data = JSON.parse(remoteMessage?.data?.data ?? "{}")
         let newMessage = data?.data?.messageData?.chatData
-        let orderId = data?.data?._id
+        let orderId = data?.data?.orderId
         let messageCount = newMessage?.messageCount
 
         let savedChat = await AsyncStorage.getItem(`chat-${orderId}`)
@@ -127,6 +136,18 @@ export default function HomeScreen({ navigation }) {
         await AsyncStorage.setItem(`chat-${orderId}`, JSON.stringify(messages ?? []))
         updateChat(incomingData)
 
+      }else  if (incomingData?.type === NO_RIDER) {
+        console.log('no Rider')
+        let token = incomingData?.data?.token
+        let orderId = incomingData?.orderId
+        getOrderInfo(orderId).then((res) => {
+          let orderData = res?.data?.order
+          displayNotification(remoteMessage)
+          navigation.navigate('Order', { orderData })
+        }).catch(err => {
+          console.log(err)
+          toast('Something went wrong', 'error')
+        })
       }
     });
 
@@ -138,13 +159,18 @@ export default function HomeScreen({ navigation }) {
   }
 
   const finalThreads = useMemo(() => {
-    let assignedTickets = tickets?.assignedTickets?.filter(thread => thread?.type === activeTab === 0 ? 'orderChat' : 'noRider')
-    let unassignedTickets = tickets?.unassignedTickets?.filter(thread => thread?.type === activeTab === 0 ? 'orderChat' : 'noRider')
+    let assignedTickets = tickets?.assignedTickets?.filter(thread => thread?.type === (activeTab === 0 ? 'orderChat' : 'noRider'))
+    let unassignedTickets = tickets?.unassignedTickets?.filter(thread => thread?.type === (activeTab === 0 ? 'orderChat' : 'noRider'))
+    let currentTabTickets = assignedTickets?.length + unassignedTickets?.length
+    let fullCount = tickets?.assignedTickets?.length +  tickets?.unassignedTickets?.length
+    let chatCount = activeTab === 0 ? currentTabTickets :  fullCount - currentTabTickets
+    let noRiderCount = activeTab === 1 ? currentTabTickets :  fullCount - currentTabTickets
     return {
       assignedTickets,
-      unassignedTickets
+      unassignedTickets,
+      chatCount,
+      noRiderCount  
     }
-    return tickets?.[activeTab === 0 ? 'assignedTickets' : 'unassignedTickets']?.filter(thread => thread)
   }, [activeTab, tickets])
 
 
@@ -165,6 +191,7 @@ export default function HomeScreen({ navigation }) {
           <FlatList
             data={finalThreads?.assignedTickets}
             keyExtractor={item => item?._id ?? `${Math.random()}`}
+            refreshControl={<RefreshControl onRefresh={handleGetTickets} />}
             ItemSeparatorComponent={() => <Divider />}
             ListEmptyComponent={() => (
 
@@ -184,7 +211,7 @@ export default function HomeScreen({ navigation }) {
               let orderId = `${item?.orderNumber}` ?? ''
               return (
                 <TouchableOpacity
-                  onPress={() => navigation.navigate('Room', { _id: item.id, id: item?.id, orderNumber: item?.orderId, title: item?.title })}
+                  onPress={() => navigation.navigate(activeTab === 0 ? 'Room' : 'Order', { _id: item.id, id: item?.id, orderNumber: item?.orderId, title: item?.title })}
                 >
 
                   <List.Item
@@ -236,7 +263,7 @@ export default function HomeScreen({ navigation }) {
               let orderId = `${item?.orderNumber}` ?? ''
               return (
                 <TouchableOpacity
-                  onPress={() => navigation.navigate('Room', { _id: item.id, id: item?.id, orderNumber: item?.orderId, title: item?.title })}
+                  onPress={() => navigation.navigate(activeTab === 0 ? 'Room' : 'Order', { _id: item.id, id: item?.id, orderNumber: item?.orderId, title: item?.title })}
                 >
 
                   <List.Item
@@ -286,7 +313,10 @@ export default function HomeScreen({ navigation }) {
         />
       </View>
       <SlidingTabBar
-        tabs={['Chat Support', 'No Rider']}
+        tabs={[
+          `Chat Support (${finalThreads?.chatCount})`, 
+          `No Rider (${finalThreads?.noRiderCount})`
+        ]}
         onTabChange={onTabChange}
         tab1={
           <ChatTab />

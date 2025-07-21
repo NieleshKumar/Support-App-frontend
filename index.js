@@ -21,7 +21,7 @@ messaging().setBackgroundMessageHandler(async remoteMessage => {
     if (incomingData?.type === ORDER_CHAT) {
       let data = JSON.parse(remoteMessage?.data?.data ?? "{}")
       let newMessage = data?.data?.messageData?.chatData
-      let orderId = data?.data?._id
+      let orderId = data?.data?.orderId
       let messageCount = newMessage?.messageCount
 
       let savedChat = await AsyncStorage.getItem(`chat-${orderId}`)
@@ -75,7 +75,7 @@ messaging().setBackgroundMessageHandler(async remoteMessage => {
     if (incomingData?.type === NO_RIDER) {
       try {
         let token = incomingData?.data?.token
-        let orderId = incomingData?.data?.id
+        let orderId = incomingData?.data?.orderId
         let resp = await axios.get(`${orderInfoUrl}/${orderId}`,{headers: {Authorization: token}})
         if(resp.status !== 200){return}
   

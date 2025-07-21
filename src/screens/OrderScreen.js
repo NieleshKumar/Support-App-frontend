@@ -13,14 +13,14 @@ import BottomModal from './components/BottomModal'
 import { useOrderApi } from '../Api/useOrderApi'
 import LocationView from '../components/LocationView'
 import OTPModal from '../components/OTPModal'
-import { useRoute } from '@react-navigation/native'
+import { useNavigation, useRoute } from '@react-navigation/native'
 
 const { height } = Dimensions.get('window')
 
 const OrderScreen = ({route}) => {
 
   let params = route.params;
-  console.log(params);
+  const navigation = useNavigation()
 
   const {
     cancelOrder,

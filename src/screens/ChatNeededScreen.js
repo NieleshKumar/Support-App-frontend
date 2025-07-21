@@ -18,7 +18,7 @@ const ChatNeededScreen = () => {
     const { acceptNoRiderTicket, acceptOrderChatTicket } = useOrderApi()
     const loading = false
     const route = useRoute()
-    const [orderData, setOrderData] = React.useState(fakeOrder)
+    const [orderData, setOrderData] = React.useState(route?.params?.orderData)
     const orderId = `${orderData?.orderId}`
     const order = orderData
 

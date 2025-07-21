@@ -19,7 +19,7 @@ const NoRiderScreen = () => {
     const {acceptNoRiderTicket} = useOrderApi()
     const route = useRoute()
     const loading = false
-    const [orderData, setOrderData] = React.useState(fakeOrder)
+    const [orderData, setOrderData] = React.useState(route?.params?.orderData)
     const orderId = `${orderData?.orderId}`
     const order = orderData
     const earnings =Number(

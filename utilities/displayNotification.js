@@ -7,7 +7,7 @@ export async function displayNotification(remoteMessage = null, callback = () =>
     // console.log(remoteMessage)
   
     const data = JSON.parse(remoteMessage?.data?.data ?? "{}")
-  
+    console.log(data)
     // Create a channel (required for Android)
     const channelId = await notifee.createChannel({
       id: 'important',
@@ -21,18 +21,10 @@ export async function displayNotification(remoteMessage = null, callback = () =>
       data: data,
       android: {
         channelId,
-  
-        // Remote image
-        // largeIcon: require('../assets/images/hot_delivery.png'),
         smallIcon: 'ic_launcher',
-        // circularLargeIcon: require('../assets/images/hot_delivery.png'),
-        // style:{ 
-        //   type: AndroidStyle.BIGPICTURE,
-        //   // picture: getbase64Image(data?.info?.image)
-        // },
         pressAction: {
           id: 'default',
-          launchActivity: 'com.fudeaze.restaurant.MainActivity',
+          launchActivity: 'com.fudeaze.support.MainActivity',
           mainComponent: 'App', // for React Navigation
   
         }
