@@ -1,5 +1,5 @@
 import { Dimensions, StyleSheet, Text, View, Platform, Image, ActivityIndicator, ScrollView } from 'react-native'
-import React, { useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import colors from '../utils/colors'
 import { fakeOrder } from '../utils/fakeOrder'
 import CountDown from 'react-native-countdown-component'
@@ -14,6 +14,10 @@ import { useOrderApi } from '../Api/useOrderApi'
 import LocationView from '../components/LocationView'
 import OTPModal from '../components/OTPModal'
 import { useNavigation, useRoute } from '@react-navigation/native'
+import Loading from '../components/Loading'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import ConfirmationDialog from '../components/ConfirmationDialog'
+import { AuthContext } from '../Context/AuthProvider'
 
 const { height } = Dimensions.get('window')
 
@@ -27,12 +31,16 @@ const OrderScreen = ({route}) => {
     orderPrepared,
     assignExternalRider,
     deliverOrderExternal,
-    getOrderInfo
+    getOrderInfo,
+    closeNoRiderTicket,
+    closeOrderChatTicket
   } = useOrderApi()
-  
-  const [orderData, setOrderData] = React.useState(fakeOrder)
+  const [orderData, setOrderData] = React.useState(route?.params?.orderData)
+  const { user, setUser,tickets, setTickets } = useContext(AuthContext);
+  const ticketId = route?.params?.ticketId
   const [loading, setLoading] = useState(false)
   const [showLocation, setShowLocation] = React.useState(false)
+  const [showCloseDialog, setShowCloseDialog] = React.useState(false)
   const [showOTP, setShowOtp] = React.useState(false)
   const orderId = `${orderData?.orderId}`
   const order = orderData
@@ -49,6 +57,23 @@ const OrderScreen = ({route}) => {
 
   const totalPrep = getRemainingCookingTime(orderData?.acceptedAt,preparationTime)
   const orderInvalid = orderData?.isCancelled || orderData?.isRefunded || orderData?.isRejected
+
+  useEffect(() => {
+    if(!orderData){
+      AsyncStorage.getItem(`order-${route?.params?._id}`).then((data) => {
+        if(data){
+          setOrderData(JSON.parse(data))
+        }else{
+          getOrderInfo(route?.params?._id)
+          .then(res => {
+            setOrderData(res)
+          }).catch(e => {
+            toast('Something went wrong', 'error')
+          })
+        }
+      })
+    }
+  },[])
 
 
   const handleCancel = (reason) => {
@@ -148,8 +173,64 @@ const OrderScreen = ({route}) => {
     })
   }
 
+  const handleDialogClose = (value) => {
+    setShowCloseDialog(false)
+    if( value){
+      if(!route?.params?.firstScreen){
+        closeOrderChatTicket({
+          orderId: orderData?._id,
+          ticketId
+        })
+        .then(res => {
+          if(res){
+            toast("Ticket closed successfully", 'success')
+            setUser({...user, orderChat: user?.orderChat?.filter(ticket => ticket?._id !== ticketId)})
+            navigation.navigate('Home')
+          }else{
+            toast("Failed to close ticket", 'error')
+          }
+        }).catch(e => {
+          toast("Failed to close ticket", 'error')
+        })
+      }else{
+        closeNoRiderTicket({
+          orderId: orderData?._id,
+          ticketId
+        })
+        .then(res => {
+          if(res){
+            toast("Ticket closed successfully", 'success')
+            setUser({...user, noRiders: user?.noRiders?.filter(ticket => ticket?._id !== ticketId)})
+            navigation.navigate('Home')
+          }else{
+            toast("Failed to close ticket", 'error')
+          }
+        }).catch(e => {
+          toast("Failed to close ticket", 'error')
+        })
+      }
+
+    }
+
+    }
+  
+
+  if(!orderData){
+    return (
+      <Loading />
+    )
+  }
+
   return (
     <View style={{ flex: 1, paddingBottom: scale(10) }}>
+      <ConfirmationDialog 
+        onClose={handleDialogClose}
+        visible={showCloseDialog}
+        title="Close Ticket ?"
+        icon={<Icon name='close' color={colors.orderUncomplete} />}
+        text={`Are you sure you want to close the ticket ?`}
+        
+      />
       <LocationView  modalVisible={showLocation} setModalVisible={setShowLocation} orderData={orderData} />
       <OTPModal modalVisible={showOTP} setModalVisible={setShowOtp} saveOtp={handleAssignExternalRider} />
       <View style={{ height: 0, opacity: 0 }}>
@@ -215,6 +296,33 @@ const OrderScreen = ({route}) => {
                 )} */}
                
               </View>
+              <Button
+                    title={cancelling ? <ActivityIndicator color={colors.orderUncomplete} /> : "Close"}
+                    // icon={<Icon name='cancel' color={'red'} />}
+                    iconRight
+                    icon={<Icon name='close' color={colors.orderUncomplete} />}
+                    buttonStyle={{
+                      borderColor: colors.orderUncomplete,
+                      borderWidth: 1.5,
+                      borderRadius: 10,
+                      // padding: 15,
+                      // marginTop: scale(10),
+                      width: '90%',
+                      alignSelf: 'flex-end',
+                    }}
+                    type="outline"
+                    titleStyle={{
+                      color: colors.orderUncomplete,
+                      fontWeight: '500'
+                    }}
+                    containerStyle={{
+                      width: '30%',
+                      alignSelf: 'flex-end',
+                      marginRight: scale(10),
+                      marginTop: scale(-20)
+                    }}
+                    onPress={() => setShowCloseDialog(true)}
+                  />
               <View style={{...styles.borderContainer, flexDirection: 'row', justifyContent: 'center', alignItems: 'center'}}>
                   <Text style={{fontWeight: 700, fontSize: scale(20)}} >
                     Order : 
@@ -259,7 +367,12 @@ const OrderScreen = ({route}) => {
                     }}
                     onPress={() => {
                       // displayBasicNotification()
-                      navigation.goBack()
+                      if(route?.params?.firstScreen){
+
+                        navigation.navigate('Room' , { _id: orderData?.orderId, id: orderData?.id, orderNumber: orderData?.orderId, title: orderData?.title })
+                      }else{
+                        navigation.goBack()
+                      }
                     }}
                   />
                 <Button
@@ -407,7 +520,7 @@ const OrderScreen = ({route}) => {
                         padding: 15,
                         width: '90%',
                       }}
-                      loading={loadingPrepared}
+                      // loading={loadingPrepared}
                       titleStyle={{
                         color: 'black',
                         fontWeight: '500'

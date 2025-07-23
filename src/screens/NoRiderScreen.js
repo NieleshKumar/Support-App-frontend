@@ -1,5 +1,5 @@
 import { Dimensions, ScrollView, StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import React, { useContext, useEffect } from 'react'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import useApiClient from '../utils/ApiConstants'
 import SlideToConfirm from './components/SlideToConfirm'
@@ -10,16 +10,21 @@ import { Icon } from 'react-native-elements'
 import BlinkingXIcon from './components/BlinkingXIcon'
 import { useOrderApi } from '../Api/useOrderApi'
 import { toast } from '../utils/utilities'
+import { AuthContext } from '../Context/AuthProvider'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import Loading from '../components/Loading'
 
 const fontColor = { color: 'white' }
 
 const NoRiderScreen = () => {
     const navigation = useNavigation()
     const { ApiClient } = useApiClient()
-    const {acceptNoRiderTicket} = useOrderApi()
+    const { user, setUser,tickets, setTickets } = useContext(AuthContext);
+    const {acceptNoRiderTicket, getOrderInfo} = useOrderApi()
     const route = useRoute()
     const loading = false
     const [orderData, setOrderData] = React.useState(route?.params?.orderData)
+    const ticketId = route?.params?.ticketId
     const orderId = `${orderData?.orderId}`
     const order = orderData
     const earnings =Number(
@@ -32,12 +37,41 @@ const NoRiderScreen = () => {
     const distance = orderData?.billBreakDown?.distance ?? 0
 
 
+    useEffect(() => {
+        if(!orderData){
+          AsyncStorage.getItem(`order-${route?.params?._id}`).then((data) => {
+            if(data){
+              setOrderData(JSON.parse(data))
+            }else{
+              getOrderInfo(route?.params?._id)
+              .then(res => {
+                setOrderData(res)
+              }).catch(e => {
+                toast('Something went wrong', 'error')
+              })
+            }
+          })
+        }
+      },[])
+
+
     const slideConfirmed = () => {
         acceptNoRiderTicket({
             orderId: orderData?._id,
-            accepted: true
+            accepted: true,
+            ticketId: ticketId
         }).then(res => {
             toast("Accepted Successfully", 'success')
+            let newTicket = {
+                _id: ticketId,
+                orderId: orderData?._id,
+                orderNumber: orderData?.orderId,
+            }
+            setUser({
+                ...user,
+                noRiders: user?.noRiders?.length ? [...user?.noRiders, newTicket] : [newTicket]
+            })
+            setTickets({...tickets, unassignedTickets: tickets?.unassignedTickets?.filter(ticket => ticket?._id !== ticketId)})
         }).catch(err => {
             toast("Failed to accept", 'error')
         }).finally(() => {
@@ -59,6 +93,12 @@ const NoRiderScreen = () => {
         
         })
     }
+
+    if(!orderData){
+        return (
+          <Loading />
+        )
+      }
 
     return (
         <View style={{

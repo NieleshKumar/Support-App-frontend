@@ -14,7 +14,7 @@ import axios from 'axios';
 
 
 messaging().setBackgroundMessageHandler(async remoteMessage => {
-    console.log('Message handled in the background!', remoteMessage);
+    // console.log('Message handled in the background!', remoteMessage);
 
     let incomingData = JSON.parse(remoteMessage?.data?.data ?? '{}')
 
@@ -74,27 +74,31 @@ messaging().setBackgroundMessageHandler(async remoteMessage => {
     }
     if (incomingData?.type === NO_RIDER) {
       try {
-        let token = incomingData?.data?.token
-        let orderId = incomingData?.data?.orderId
-        let resp = await axios.get(`${orderInfoUrl}/${orderId}`,{headers: {Authorization: token}})
+        let token = incomingData?.token
+        let orderId = incomingData?.orderId
+        console.log(token, orderId, 'incomingData');
+        console.log(`${orderInfoUrl}/${orderId}`)
+        let resp = await axios.get(`${orderInfoUrl}/${orderId}`,{headers: {authorization: token}})
+        console.log('status', resp.status);
         if(resp.status !== 200){return}
-  
+        console.log('here',resp.data);
   
         const channelId = await notifee.createChannel({
-          id: 'incoming_order3',
+          id: 'noRider',
           name: 'Important Notifications',
           importance: AndroidImportance.HIGH,
-          category: AndroidCategory.CALL,
+          // category: AndroidCategory.CALL,
           sound: 'incoming_order',
           loopSound: true,
       });
-        let remoteMessage = incomingData?.data
+        let remoteMessage = incomingData
         remoteMessage['data']=resp.data?.order
+        console.log(96)
         notifee.displayNotification({
           title: '<b> New Incoming order</b>',
           body: remoteMessage?.message,
           sound: 'incoming_order',
-          id: 'incoming_order3',
+          id: 'noRider',
           data: remoteMessage,
         android: {
           channelId,
@@ -118,7 +122,7 @@ messaging().setBackgroundMessageHandler(async remoteMessage => {
               visibility: AndroidVisibility.PUBLIC,
               importance: AndroidImportance.HIGH,
               category: AndroidCategory.CALL,
-              id: 'full-screen',
+              id: 'noRider',
               launchActivity: 'com.fudeaze.support.MainActivity',
               
           },
@@ -133,5 +137,7 @@ messaging().setBackgroundMessageHandler(async remoteMessage => {
       }
     }
   });
-
+  notifee.onBackgroundEvent(async () => {
+    
+  })
 AppRegistry.registerComponent(appName, () => App);

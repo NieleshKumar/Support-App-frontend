@@ -1,5 +1,5 @@
 import { Dimensions, ScrollView, StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import React, { useContext, useEffect } from 'react'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import useApiClient from '../utils/ApiConstants'
 import { useOrderApi } from '../Api/useOrderApi'
@@ -9,25 +9,59 @@ import SlideToConfirm from './components/SlideToConfirm'
 import { scale } from '../utils/scaling'
 import BlinkingXIcon from './components/BlinkingXIcon'
 import BlinkingChatIcon from './components/BlinkingChatIcon'
+import { AuthContext } from '../Context/AuthProvider'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import Loading from '../components/Loading'
 
 const fontColor = { color: 'white' }
 
 const ChatNeededScreen = () => {
     const navigation = useNavigation()
     const { ApiClient } = useApiClient()
-    const { acceptNoRiderTicket, acceptOrderChatTicket } = useOrderApi()
+    const { user, setUser, tickets, setTickets } = useContext(AuthContext);
+    const { acceptNoRiderTicket, acceptOrderChatTicket, getOrderInfo } = useOrderApi()
     const loading = false
     const route = useRoute()
     const [orderData, setOrderData] = React.useState(route?.params?.orderData)
+    const ticketId = route?.params?.ticketId
     const orderId = `${orderData?.orderId}`
     const order = orderData
+
+
+    useEffect(() => {
+        if(!orderData){
+          AsyncStorage.getItem(`order-${route?.params?._id}`).then((data) => {
+            if(data){
+              setOrderData(JSON.parse(data))
+            }else{
+              getOrderInfo(route?.params?._id)
+              .then(res => {
+                setOrderData(res)
+              }).catch(e => {
+                toast('Something went wrong', 'error')
+              })
+            }
+          })
+        }
+      },[])
 
     const slideConfirmed = () => {
         acceptOrderChatTicket({
             orderId: orderData?._id,
-            accepted: true
+            accepted: true,
+            _id: ticketId,
         }).then(res => {
             toast("Accepted Successfully", 'success')
+            let newTicket = {
+                _id: ticketId,
+                orderId: orderData?._id,
+                orderNumber: orderData?.orderId,
+            }
+            setUser({
+                ...user,
+                orderChat: user?.orderChat?.length ? [...user?.orderChat, newTicket] : [newTicket]
+            })
+            setTickets(tickets?.filter(ticket => ticket?._id !== ticketId))
         }).catch(err => {
             toast("Failed to accept", 'error')
         }).finally(() => {
@@ -50,6 +84,11 @@ const ChatNeededScreen = () => {
         })
     }
 
+    if(!orderData){
+        return (
+          <Loading />
+        )
+      }
 
     return (
         <View style={{

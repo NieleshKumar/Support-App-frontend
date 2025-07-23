@@ -25,20 +25,18 @@ const LocationView = ({modalVisible=false, setModalVisible = () => {}, orderData
   
   let deliveryAddress = orderData?.deliveryAddress
 
-
   let restaurantPlusCode = openlocationcode.encode(
-    restaurantData?.location?.coordinates?.[1],
-    restaurantData?.location?.coordinates?.[0]
+    restaurantData?.location?.coordinates?.[1] ?? 0,
+    restaurantData?.location?.coordinates?.[0] ?? 0
   )
 
   let deliveryPlusCode  = openlocationcode.encode(
-    deliveryAddress?.location?.lat,
-    deliveryAddress?.location?.lon,
+    deliveryAddress?.location?.lat ?? 0,
+    deliveryAddress?.location?.lon ?? 0,
   )
 
 
   
-  // console.log(JSON.stringify(restaurantData))
   const restaurantInfo = {
       name: restaurantData?.restaurantName,
       location: restaurantData?.address,

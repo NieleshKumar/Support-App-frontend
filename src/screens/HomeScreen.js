@@ -3,7 +3,7 @@ import { View, StyleSheet, FlatList, TouchableOpacity, Text, Alert, RefreshContr
 import { List, Divider, Searchbar } from 'react-native-paper';
 import Loading from '../components/Loading';
 import useStatsBar from '../utils/useStatusBar';
-import { EFFECTS, NO_RIDER, ORDER_CHAT, sampleThreads } from '../utils/constants';
+import { CHAT_NEEDED, EFFECTS, NO_RIDER, ORDER_CHAT, sampleThreads } from '../utils/constants';
 import messaging from '@react-native-firebase/messaging'
 import LabeledSwitch from '../components/LabeledSwitch';
 import colors from '../utils/colors';
@@ -18,6 +18,7 @@ import SlidingTabBar from './components/SlidingTabBar';
 import Accordion from './components/Accordion';
 import { displayNotification } from '../../utilities/displayNotification';
 import { useOrderApi } from '../Api/useOrderApi';
+import { useFocusEffect } from '@react-navigation/native';
 
 export default function HomeScreen({ navigation }) {
   // useStatsBar('light-content');
@@ -25,8 +26,11 @@ export default function HomeScreen({ navigation }) {
   const [threads, setThreads] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
-  const { user, setUser, chatMessages, setChatMessages, setChatRooms, chatRooms, tickets, setTickets } = useContext(AuthContext);
-  const [activeTab, setActiveTab] = useState(0)
+  const { user, setUser, chatMessages, setChatMessages, setChatRooms, chatRooms, tickets, setTickets,
+    activeTab, setActiveTab
+  
+  } = useContext(AuthContext);
+
 
   const [isAvailable, setIsAvailable] = useState(user?.available)
 
@@ -49,7 +53,9 @@ export default function HomeScreen({ navigation }) {
 
   useEffect(() => {
     // if (!Object.keys([] ?? {})?.length) {
-    handleGetTickets()
+      if(!tickets?.unassignedTickets?.length){
+        handleGetTickets()
+      }
     // }
   }, [])
 
@@ -74,22 +80,7 @@ export default function HomeScreen({ navigation }) {
     }
   }
 
-  const checkNotificationOrders = async () => {
-    // let platform = Platform.OS
-    let initialNotification = await notifee.getInitialNotification()
-    if (initialNotification?.notification?.data?.type === ORDER_CHAT) {
-      let _id = initialNotification?.notification?.data?.orderId
-
-      let orderNumber = initialNotification?.notification?.data?.data?.messageData?.chatData?.orderNumber
-      if (!orderNumber) { return }
-
-      navigation.navigate('Room', { id: _id, id: item?.id, orderNumber: orderNumber, title: initialNotification?.notification?.data?.title })
-    }
-  }
-
-  useEffect(() => {
-    checkNotificationOrders()
-  }, [])
+  
 
   const updateChat = async (incomingData) => {
     const orderId = incomingData?.data?._id;
@@ -104,81 +95,120 @@ export default function HomeScreen({ navigation }) {
     }));
   }
 
-  useEffect(() => {
+  const notificationHandler = async (incomingData = {}, initialNotification = false) => {
+    if (incomingData?.type === ORDER_CHAT) {
+      displayNotification(remoteMessage)
+      let data = incomingData
+      let newMessage = data?.data?.messageData?.chatData
+      let orderId = data?.data?.orderId
+      let messageCount = newMessage?.messageCount
 
-    messaging().getToken().then(token => console.log(token))
+      let savedChat = await AsyncStorage.getItem(`chat-${orderId}`)
+      let messages = savedChat?.length ? JSON.parse(savedChat) : []
+      // Insert the newMessage in the correct position
+
+      for (let i = 0; i < messages?.length; i++) {
+        if (newMessage?.messageCount < messages?.[i]?.messageCount) {
+          messages.splice(i, 0, newMessage);
+          break;
+        }
+      }
+
+      // If the newMessage has the highest messageCount, add it at the end
+      if (!messages?.includes(newMessage)) {
+        messages?.push(newMessage);
+      }
+      await AsyncStorage.setItem(`chat-${orderId}`, JSON.stringify(messages ?? []))
+      updateChat(incomingData)
+
+    }else  if (incomingData?.type === NO_RIDER) {
+      let token = incomingData?.data?.token
+      let orderId = incomingData?.orderId
+      const ticketId = incomingData?.ticketId
+      getOrderInfo(orderId).then((res) => {
+        let orderData = res
+        if(initialNotification){
+          navigation.navigate('NoRider', { orderData, ticketId })
+        }else{
+          displayNotification(incomingData,() => navigation.navigate('Order', { orderData, ticketId }))
+        }
+        
+      }).catch(err => {
+        toast('Something went wrong', 'error')
+      })
+    }else  if (incomingData?.type === CHAT_NEEDED) {
+      let token = incomingData?.data?.token
+      let orderId = incomingData?.orderId
+      const ticketId = incomingData?.ticketId
+      getOrderInfo(orderId).then((res) => {
+        let orderData = res
+        if(initialNotification){
+          navigation.navigate('ChatNeededScreen', { orderData, ticketId })
+        }else{
+          displayNotification(incomingData,() => navigation.navigate('Order', { orderData, ticketId }))
+        }
+        
+      }).catch(err => {
+        toast('Something went wrong', 'error')
+      })
+    }
+  }
+
+  useEffect(() => {
 
     const unsubscribe = messaging().onMessage(async remoteMessage => {
       let incomingData = JSON.parse(remoteMessage?.data?.data ?? '{}')
-      console.log('type',incomingData?.type)
-      if (incomingData?.type === ORDER_CHAT) {
-        displayNotification(remoteMessage)
-        let data = JSON.parse(remoteMessage?.data?.data ?? "{}")
-        let newMessage = data?.data?.messageData?.chatData
-        let orderId = data?.data?.orderId
-        let messageCount = newMessage?.messageCount
-
-        let savedChat = await AsyncStorage.getItem(`chat-${orderId}`)
-        let messages = savedChat?.length ? JSON.parse(savedChat) : []
-        // Insert the newMessage in the correct position
-
-        for (let i = 0; i < messages?.length; i++) {
-          if (newMessage?.messageCount < messages?.[i]?.messageCount) {
-            messages.splice(i, 0, newMessage);
-            break;
-          }
-        }
-
-        // If the newMessage has the highest messageCount, add it at the end
-        if (!messages?.includes(newMessage)) {
-          messages?.push(newMessage);
-        }
-        await AsyncStorage.setItem(`chat-${orderId}`, JSON.stringify(messages ?? []))
-        updateChat(incomingData)
-
-      }else  if (incomingData?.type === NO_RIDER) {
-        console.log('no Rider')
-        let token = incomingData?.data?.token
-        let orderId = incomingData?.orderId
-        getOrderInfo(orderId).then((res) => {
-          let orderData = res?.data?.order
-          displayNotification(remoteMessage)
-          navigation.navigate('Order', { orderData })
-        }).catch(err => {
-          console.log(err)
-          toast('Something went wrong', 'error')
-        })
-      }
+      notificationHandler(incomingData)
     });
 
     return unsubscribe;
   }, []);
 
+  const checkNotificationOrders = async () => {
+    // let platform = Platform.OS
+    let initialNotification = await notifee.getInitialNotification()
+    if (initialNotification) {
+      let incomingData = initialNotification?.notification?.data ?? {}
+      notificationHandler(incomingData, true)
+    }
+  }
+
+  useEffect(() => {
+    checkNotificationOrders()
+  }, [])
+
   const getname = (item) => {
 
   }
 
-  const finalThreads = useMemo(() => {
-    let assignedTickets = tickets?.assignedTickets?.filter(thread => thread?.type === (activeTab === 0 ? 'orderChat' : 'noRider'))
-    let unassignedTickets = tickets?.unassignedTickets?.filter(thread => thread?.type === (activeTab === 0 ? 'orderChat' : 'noRider'))
-    let currentTabTickets = assignedTickets?.length + unassignedTickets?.length
-    let fullCount = tickets?.assignedTickets?.length +  tickets?.unassignedTickets?.length
-    let chatCount = activeTab === 0 ? currentTabTickets :  fullCount - currentTabTickets
-    let noRiderCount = activeTab === 1 ? currentTabTickets :  fullCount - currentTabTickets
+  const finalThreadsChat = useMemo(() => {
+    // let assignedTickets = tickets?.assignedTickets?.filter(thread => thread?.type === (activeTab === 0 ? 'orderChat' : 'noRider'))
+    let assignedTickets = user?.orderChat 
+    let unassignedTickets = tickets?.unassignedTickets?.filter(thread => thread?.type === 'orderChat' )
     return {
       assignedTickets,
       unassignedTickets,
-      chatCount,
-      noRiderCount  
+      count: assignedTickets?.length + unassignedTickets?.length, 
     }
-  }, [activeTab, tickets])
-
+  }, [activeTab, tickets, user])
+  const finalThreadsRiders = useMemo(() => {
+    // let assignedTickets = tickets?.assignedTickets?.filter(thread => thread?.type === (activeTab === 0 ? 'orderChat' : 'noRider'))
+    let assignedTickets = user?.noRiders
+    let unassignedTickets = tickets?.unassignedTickets?.filter(thread => thread?.type === 'noRider')
+    
+    return {
+      assignedTickets,
+      unassignedTickets,
+      count: assignedTickets?.length + unassignedTickets?.length,
+    }
+  }, [activeTab, tickets, user])
 
   const onTabChange = () => {
     setActiveTab(activeTab === 0 ? 1 : 0)
+    AsyncStorage.setItem('activeTab', `${activeTab === 0 ? 1 : 0}`)
   }
 
-  const ChatTab = () => {
+  const TabList = ({finalThreads = {}, type = 'chat'}) => {
     return (
       <>
         <Searchbar
@@ -211,7 +241,7 @@ export default function HomeScreen({ navigation }) {
               let orderId = `${item?.orderNumber}` ?? ''
               return (
                 <TouchableOpacity
-                  onPress={() => navigation.navigate(activeTab === 0 ? 'Room' : 'Order', { _id: item.id, id: item?.id, orderNumber: item?.orderId, title: item?.title })}
+                  onPress={() => navigation.navigate(type === 'chat' ? 'Room' : 'Order', { _id: item?.orderId, id: item?.id, orderNumber: item?.orderId, title: item?.title, ticketId:item?._id, firstScreen: true })}
                 >
 
                   <List.Item
@@ -263,7 +293,11 @@ export default function HomeScreen({ navigation }) {
               let orderId = `${item?.orderNumber}` ?? ''
               return (
                 <TouchableOpacity
-                  onPress={() => navigation.navigate(activeTab === 0 ? 'Room' : 'Order', { _id: item.id, id: item?.id, orderNumber: item?.orderId, title: item?.title })}
+                  onPress={() => {
+                    navigation.navigate(type === 'chat' ? "ChatNeededScreen" :'NoRider', { ticketId: item?._id, _id : item?.orderId })
+                    // navigation.navigate(activeTab === 0 ? 'Room' : 'Order', { _id: item?.orderId, id: item?.id, orderNumber: item?.orderId, title: item?.title, firstScreen: true })
+                  }
+                  }
                 >
 
                   <List.Item
@@ -299,6 +333,11 @@ export default function HomeScreen({ navigation }) {
     return <Loading />;
   }
 
+  const RiderTab = () => <TabList finalThreads={finalThreadsRiders} type='rider'/>
+  const ChatTab = () => <TabList finalThreads={finalThreadsChat} type='chat' />
+
+
+
   return (
     <View style={styles.container}>
       <View style={{ margin: scale(10), alignItems: 'center' }}>
@@ -314,14 +353,14 @@ export default function HomeScreen({ navigation }) {
       </View>
       <SlidingTabBar
         tabs={[
-          `Chat Support (${finalThreads?.chatCount})`, 
-          `No Rider (${finalThreads?.noRiderCount})`
+          `Chat Support (${finalThreadsChat?.count})`, 
+          `No Rider (${finalThreadsRiders?.count})`
         ]}
         onTabChange={onTabChange}
         tab1={
           <ChatTab />
         }
-        tab2={<ChatTab />}
+        tab2={<RiderTab />}
       />
 
     </View>

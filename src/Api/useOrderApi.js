@@ -27,7 +27,6 @@ export function useOrderApi() {
       }
     } catch (e) {
       toast('Login Failed', 'error')
-      console.log(e);
       return false
     }
   };
@@ -87,10 +86,10 @@ export function useOrderApi() {
 
   const getOrderInfo = async (orderId) => {
     return new Promise((resolve, reject) => {
-      // console.log(orderId)
       ApiClient.get(`orders/orderInfo/${orderId}`)
       .then(res => {
         resolve(res?.data?.order)
+        AsyncStorage.setItem(`order-${orderId}`, JSON.stringify(res?.data?.order))
         setLoading(false)
       }).catch(err => {
         reject(err)
@@ -98,12 +97,13 @@ export function useOrderApi() {
     })
   }
 
-  const acceptNoRiderTicket = async ({orderId, accepted=false}) => {
+  const acceptNoRiderTicket = async ({orderId, ticketId, accepted=false}) => {
     return new Promise((resolve, reject) => {
       ApiClient.post(`orders/acceptNoRiderSupport`,{
         orderId, 
         supportId: user?._id, 
-        accepted
+        accepted,
+        ticketId
       })
       .then(res => {
         resolve(res?.data?.order)
@@ -114,15 +114,50 @@ export function useOrderApi() {
     })
   }
 
-  const acceptOrderChatTicket = async ({orderId, accepted=false}) => {
+  const closeNoRiderTicket = async ({orderId, ticketId, accepted=false}) => {
+    return new Promise((resolve, reject) => {
+      ApiClient.post(`orders/closeNoRiderSupport`,{
+        orderId, 
+        supportId: user?._id, 
+        accepted,
+        ticketId
+      })
+      .then(res => {
+        resolve(res?.data)
+        setLoading(false)
+      }).catch(err => {
+        reject(err)
+      })
+    })
+  }
+
+  const acceptOrderChatTicket = async ({orderId, ticketId, accepted=false}) => {
     return new Promise((resolve, reject) => {
       ApiClient.get(`orders/acceptOrderChatSupport`,{
         orderId, 
         supportId: user?._id, 
-        accepted
+        accepted,
+        ticketId
       })
       .then(res => {
         resolve(res?.data?.order)
+        setLoading(false)
+      }).catch(err => {
+        reject(err)
+      })
+    })
+  }
+
+  const closeOrderChatTicket = async ({orderId, ticketId, accepted=false}) => {
+    return new Promise((resolve, reject) => {
+      ApiClient.get(`orders/closeOrderChatSupport`,{
+        orderId, 
+        supportId: user?._id, 
+        accepted,
+        ticketId
+      })
+      .then(res => {
+        resolve(res?.data)
         setLoading(false)
       }).catch(err => {
         reject(err)
@@ -142,7 +177,9 @@ export function useOrderApi() {
     deliverOrderExternal,
     getOrderInfo,
     acceptNoRiderTicket,
-    acceptOrderChatTicket
+    acceptOrderChatTicket,
+    closeNoRiderTicket,
+    closeOrderChatTicket
    
   };
 }

@@ -1,13 +1,10 @@
-import notifee, { AndroidCategory, AndroidImportance } from '@notifee/react-native';
+import notifee, { AndroidCategory, AndroidImportance, EventType } from '@notifee/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { NOTIFICATION_CONSTANTS } from '../src/utils/constants';
 
 export async function displayNotification(remoteMessage = null, callback = () => { }) {
     await notifee.requestPermission()
-    // console.log(remoteMessage)
-  
-    const data = JSON.parse(remoteMessage?.data?.data ?? "{}")
-    console.log(data)
+    const data = remoteMessage
     // Create a channel (required for Android)
     const channelId = await notifee.createChannel({
       id: 'important',
@@ -31,11 +28,31 @@ export async function displayNotification(remoteMessage = null, callback = () =>
       },
     });
   
-  
+    notifee.onForegroundEvent(({ type, detail }) => {
+      switch (type) {
+        case EventType.DISMISSED:
+          break;
+        case EventType.PRESS:
+          callback()
+          break;
+      }
+    })
   }
+
+
+  const notificationClickHandler = (type, detail, navigation) => {
+    if (type === 1) {
+      const notification = detail.notification;
+      const action = notification.android?.pressAction;
+      if (action) {
+        call
+      }
+    }
+  }
+
   
   export const intializeForeGroundNotification = async (navigation) => {
-    
+    await notifee.requestPermission()
     
     notifee.onForegroundEvent(({ type, detail }) => {
      notificationClickHandler(type,detail, navigation)

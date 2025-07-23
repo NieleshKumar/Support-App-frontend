@@ -16,6 +16,7 @@ export const AuthProvider = ({ children }) => {
   const [chatMessages, setChatMessages] = useState({});
   const [chatRooms, setChatRooms] = useState({});
   const [tickets, setTickets] = useState({assignedTickets: [] , unassignedTickets: []})
+  const [activeTab, setActiveTab] = useState(0);
 
   
 
@@ -29,7 +30,9 @@ export const AuthProvider = ({ children }) => {
         chatRooms,
         setChatRooms,
         tickets,
-        setTickets
+        setTickets,
+        activeTab,
+        setActiveTab,
         
       }}
     >
