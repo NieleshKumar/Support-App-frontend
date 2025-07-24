@@ -1,6 +1,7 @@
-import React, { createContext, useState } from 'react';
+import React, { createContext, useEffect, useState } from 'react';
 import auth from '@react-native-firebase/auth';
 import useApiClient from '../utils/ApiConstants';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
  * This provider is created
@@ -17,6 +18,11 @@ export const AuthProvider = ({ children }) => {
   const [chatRooms, setChatRooms] = useState({});
   const [tickets, setTickets] = useState({assignedTickets: [] , unassignedTickets: []})
   const [activeTab, setActiveTab] = useState(0);
+
+
+  useEffect(() => {
+    AsyncStorage.setItem('user', JSON.stringify(user))
+  }, [user]);
 
   
 

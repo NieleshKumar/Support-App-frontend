@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useContext, useMemo } from 'react';
-import { View, StyleSheet, FlatList, TouchableOpacity, Text, Alert, RefreshControl } from 'react-native';
+import React, { useState, useEffect, useContext, useMemo, useRef } from 'react';
+import { View, StyleSheet, FlatList, TouchableOpacity, Text, Alert, RefreshControl, AppState } from 'react-native';
 import { List, Divider, Searchbar } from 'react-native-paper';
 import Loading from '../components/Loading';
 import useStatsBar from '../utils/useStatusBar';
@@ -130,7 +130,7 @@ export default function HomeScreen({ navigation }) {
         if(initialNotification){
           navigation.navigate('NoRider', { orderData, ticketId })
         }else{
-          displayNotification(incomingData,() => navigation.navigate('Order', { orderData, ticketId }))
+          displayNotification(incomingData,() => navigation.navigate('NoRider', { orderData, ticketId }))
         }
         
       }).catch(err => {
@@ -145,7 +145,7 @@ export default function HomeScreen({ navigation }) {
         if(initialNotification){
           navigation.navigate('ChatNeededScreen', { orderData, ticketId })
         }else{
-          displayNotification(incomingData,() => navigation.navigate('Order', { orderData, ticketId }))
+          displayNotification(incomingData,() => navigation.navigate('ChatNeededScreen', { orderData, ticketId }))
         }
         
       }).catch(err => {
@@ -176,6 +176,27 @@ export default function HomeScreen({ navigation }) {
   useEffect(() => {
     checkNotificationOrders()
   }, [])
+
+  const appState = useRef(AppState.currentState);
+  const [appStateVisible, setAppStateVisible] = useState(appState.current);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextAppState => {
+      if (
+        appState.current.match(/inactive|background/) &&
+        nextAppState === 'active'
+      ) {
+        checkNotificationOrders()
+      }
+
+      appState.current = nextAppState;
+      setAppStateVisible(appState.current);
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, []);
 
   const getname = (item) => {
 

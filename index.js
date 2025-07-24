@@ -76,12 +76,8 @@ messaging().setBackgroundMessageHandler(async remoteMessage => {
       try {
         let token = incomingData?.token
         let orderId = incomingData?.orderId
-        console.log(token, orderId, 'incomingData');
-        console.log(`${orderInfoUrl}/${orderId}`)
         let resp = await axios.get(`${orderInfoUrl}/${orderId}`,{headers: {authorization: token}})
-        console.log('status', resp.status);
         if(resp.status !== 200){return}
-        console.log('here',resp.data);
   
         const channelId = await notifee.createChannel({
           id: 'noRider',
@@ -93,7 +89,6 @@ messaging().setBackgroundMessageHandler(async remoteMessage => {
       });
         let remoteMessage = incomingData
         remoteMessage['data']=resp.data?.order
-        console.log(96)
         notifee.displayNotification({
           title: '<b> New Incoming order</b>',
           body: remoteMessage?.message,

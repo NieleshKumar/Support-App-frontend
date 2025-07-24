@@ -65,7 +65,7 @@ const ChatNeededScreen = () => {
         }).catch(err => {
             toast("Failed to accept", 'error')
         }).finally(() => {
-            navigation.navigate('Home')
+            navigation.goBack()
 
         })
     }

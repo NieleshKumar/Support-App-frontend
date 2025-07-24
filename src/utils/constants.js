@@ -136,6 +136,7 @@ export const ORDER_STATUS = "orderStatus"
 export const ORDER_DELAY = "orderDelay"
 export const ORDER_CHAT = 'orderChat'
 export const NO_RIDER = 'noRider'
+export const CHAT_NEEDED = 'chatNeeded'
 
 
 export const getChatUrl  = (orderId) => {
