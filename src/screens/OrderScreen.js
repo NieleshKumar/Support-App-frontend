@@ -33,7 +33,8 @@ const OrderScreen = ({route}) => {
     deliverOrderExternal,
     getOrderInfo,
     closeNoRiderTicket,
-    closeOrderChatTicket
+    closeOrderChatTicket,
+    noRiderAvailable
   } = useOrderApi()
   const [orderData, setOrderData] = React.useState(route?.params?.orderData)
   const { user, setUser,tickets, setTickets } = useContext(AuthContext);
@@ -41,6 +42,7 @@ const OrderScreen = ({route}) => {
   const [loading, setLoading] = useState(false)
   const [showLocation, setShowLocation] = React.useState(false)
   const [showCloseDialog, setShowCloseDialog] = React.useState(false)
+  const [showNoRiderDialog, setShowNoRiderDialog] = React.useState(false)
   const [showOTP, setShowOtp] = React.useState(false)
   const orderId = `${orderData?.orderId}`
   const order = orderData
@@ -120,9 +122,9 @@ const OrderScreen = ({route}) => {
   }
 
 
-  const handleAssignExternalRider = (otp) => {
+  const handleAssignExternalRider = (otp,deliveryCharge) => {
     setLoading(true)
-    assignExternalRider({orderId: orderData?._id, otp})
+    assignExternalRider({orderId: orderData?._id, otp, deliveryCharge})
     .then(res => {
       if(res){
         toast("Rider assigned successfully", 'success')
@@ -131,15 +133,16 @@ const OrderScreen = ({route}) => {
           isRiderAssigned: true,
           riderUnavailable: false,
           otp: otp,
-          orderStatus: orderConstants.ASSIGNED
+          orderStatus: orderConstants.ASSIGNED,
+          externalDeliveryCharge: price,
         })
       }
     }).catch(res => {
       toast("Failed to update", 'error')
     }).finally(() => {
       setLoading(false)
+      setShowOtp(false)
     })
-    setShowOtp(false)
   }
   const handleDeliverExternalOrder = () => {
     setLoading(true)
@@ -213,6 +216,31 @@ const OrderScreen = ({route}) => {
     }
 
     }
+
+
+    const handleNoRider = (value) => {
+      setShowNoRiderDialog(false)
+      if(!value) return
+      setLoading(true)
+      noRiderAvailable({
+        orderId: orderData?._id,
+          ticketId
+      }).then(res => {
+        if(res){
+          toast("User Refunded successfully", 'success')
+          let newOrderData = {...orderData, isRefunded: true, isCancelled: true, orderStatus: orderConstants.REFUNDED}
+          setOrderData(newOrderData)
+          // setUser({...user, noRiders: user?.noRiders?.filter(ticket => ticket?._id !== ticketId)})
+          // navigation.navigate('Home')
+        }else{
+          toast("Failed to close ticket", 'error')
+        }
+      }).catch(e => {
+        toast("Failed to close ticket", 'error')
+      }).finally(() => {
+        setLoading(false)
+      })
+    }
   
 
   if(!orderData){
@@ -229,6 +257,14 @@ const OrderScreen = ({route}) => {
         title="Close Ticket ?"
         icon={<Icon name='close' color={colors.orderUncomplete} />}
         text={`Are you sure you want to close the ticket ?`}
+        
+      />
+      <ConfirmationDialog 
+        onClose={handleNoRider}
+        visible={showNoRiderDialog}
+        title="No Rider ?"
+        icon={<Icon name='close' color={colors.orderUncomplete} />}
+        text={`Are you sure you want to close the ticket ? This will cancel the order and refund the user`}
         
       />
       <LocationView  modalVisible={showLocation} setModalVisible={setShowLocation} orderData={orderData} />
@@ -400,7 +436,8 @@ const OrderScreen = ({route}) => {
                     }}
                   />
                   </View>
-                {!orderData?.isRiderAssigned ? <Button
+                  <View style={{flexDirection: 'row', justifyContent: 'space-around', flex: 1, width: '100%'}}>
+                {!orderData?.isRiderAssigned && !orderInvalid ? <Button
                     title="Assign Rider"
                     icon={<Icon name='directions-bike' style={{marginLeft: scale(20)}} color={'white'} />}
                     iconRight
@@ -424,6 +461,32 @@ const OrderScreen = ({route}) => {
                       setShowOtp(true)
                     }}
                   /> : null}
+                {!orderData?.isRiderAssigned && !orderInvalid ? <Button
+                    title="Mark No Rider"
+                    icon={<Icon name="close-circle-outline"
+                    type="material-community" style={{marginLeft: scale(20)}} color={'white'} />}
+                    iconRight
+                    // icon={'message'}
+                   
+                    buttonStyle={{
+                      backgroundColor: colors.orderUncomplete,
+                      borderColor: colors.darkgreen,
+                      borderRadius: 10,
+                      padding: 18,
+                    }}
+                    titleStyle={{ color: 'white', fontWeight: '500' }}
+                    containerStyle={{
+                      width: '45%',
+                      marginVertical: 10,
+                       justifyContent: 'space-between'
+                    }}
+                    onPress={() => {
+                      // displayBasicNotification()
+                      // navigation.goBack()
+                      setShowNoRiderDialog(true)
+                    }}
+                  /> : null}
+                  </View>
                 {orderData?.isExternalRider ? <Button
                     title="Deliver order"
                     icon={<Icon name='directions-bike' style={{marginLeft: scale(20)}} color={'white'} />}
@@ -508,7 +571,7 @@ const OrderScreen = ({route}) => {
                   /> */}
                 </>
                 )}
-                {orderData?.isAccepted && !orderData?.isPrepared && (
+                {orderData?.isAccepted && !orderData?.isPrepared && !orderInvalid &&(
                   <>
                     <Button
                       title="Prepared"

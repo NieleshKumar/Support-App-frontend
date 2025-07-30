@@ -361,8 +361,12 @@ export default function HomeScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <View style={{ margin: scale(10), alignItems: 'center' }}>
-
+      <FlatList 
+      data={[]}
+      refreshControl={<RefreshControl onRefresh={handleGetTickets} />}
+      ListHeaderComponent={
+        <>
+        <View style={{ margin: scale(10), alignItems: 'center' }}>
         <LabeledSwitch
           onColor={colors.primary}
           offColor={'red'}
@@ -383,6 +387,10 @@ export default function HomeScreen({ navigation }) {
         }
         tab2={<RiderTab />}
       />
+        </>
+      }
+      />
+
 
     </View>
   );

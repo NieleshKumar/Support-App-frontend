@@ -13,6 +13,7 @@ import {
 const OTPModal = ({modalVisible = false, setModalVisible = () => {}, saveOtp = () => {}, loading= false}) => {
 //   const [modalVisible, setModalVisible] = useState(false);
   const [otp, setOtp] = useState('');
+  const [deliveryCharge, setDeliveryCharge] = useState('');
 //   const [loading, setLoading] = useState(false);
 
   const handleSave = () => {
@@ -22,7 +23,7 @@ const OTPModal = ({modalVisible = false, setModalVisible = () => {}, saveOtp = (
     }
     // setLoading(true);
 
-    saveOtp(otp)
+    saveOtp(otp,deliveryCharge);
 
 
 
@@ -39,6 +40,10 @@ const OTPModal = ({modalVisible = false, setModalVisible = () => {}, saveOtp = (
     // Allow only numbers and max 4 digits
     const cleaned = text.replace(/[^0-9]/g, '').slice(0, 4);
     setOtp(cleaned);
+  };
+
+  const handleDeliveryChange = (text) => {
+    setDeliveryCharge(text);
   };
 
   return (
@@ -60,12 +65,27 @@ const OTPModal = ({modalVisible = false, setModalVisible = () => {}, saveOtp = (
               onChangeText={handleOtpChange}
             //   placeholder="1234"
             />
+            <Text style={styles.title}>Enter Delivery charge{'\n'}(add paise too)</Text>
+            <TextInput
+              style={styles.input}
+              keyboardType="numeric"
+              // maxLength={4}
+              value={deliveryCharge}
+              onChangeText={handleDeliveryChange}
+            //   placeholder="1234"
+            />
 
             {loading ? (
               <ActivityIndicator size="large" color="#0000ff" />
             ) : (
               <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
-                <Text style={styles.saveButtonText}>Save</Text>
+                {loading ? (
+                  <ActivityIndicator size="small" color="#ffffff" />
+                ) : (
+                  <Text style={styles.saveButtonText}>Save</Text>
+                )
+                }
+
               </TouchableOpacity>
             )}
 
@@ -104,6 +124,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     marginBottom: 15,
+    textAlign: 'center',
   },
   input: {
     width: '60%',
