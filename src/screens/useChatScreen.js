@@ -40,7 +40,6 @@ export const useChatScreen = ({ navigation, route }) => {
   // )
 
   const send = async(payload) => {
-    console.log(JSON.stringify(payload))
     let serverResponse = await ApiClient.post('/orders/orderChat', payload)
     if(!serverResponse.status === 200){
         toast("Failed to send Message",'error')
@@ -185,7 +184,6 @@ const saveChat = (orderId, chat) => {
 
   const getChats = ({ orderId }) => {
     setChatLoading(true)
-    console.log(orderId)
     setOrderId(orderId)
     return new Promise((resolve, reject) => {
       checkStoredChat(orderId).then(res => {

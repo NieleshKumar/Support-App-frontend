@@ -201,7 +201,6 @@ const ChatScreen = ({ navigation, route }) => {
     return newMsg
   })?.sort((a,b) =>  b?.createdAt- a?.createdAt )
 
-  // console.log(Object.keys(filteredMessages?.[0] ?? {}))
 
 
   const renderCustomMessage = (props) => {
