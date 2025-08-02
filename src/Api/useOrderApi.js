@@ -91,7 +91,6 @@ export function useOrderApi() {
       .then(res => {
         resolve(res?.data?.order)
         AsyncStorage.setItem(`order-${orderId}`, JSON.stringify(res?.data?.order))
-        setLoading(false)
       }).catch(err => {
         reject(err)
       })
@@ -99,16 +98,17 @@ export function useOrderApi() {
   }
 
   const acceptNoRiderTicket = async ({orderId, ticketId, accepted=false}) => {
+    let supportFcm = await messaging().getToken()
     return new Promise((resolve, reject) => {
       ApiClient.post(`orders/acceptNoRiderSupport`,{
         orderId, 
         supportId: user?._id, 
         accepted,
-        ticketId
+        ticketId,
+        supportFcm
       })
       .then(res => {
         resolve(res?.data?.order)
-        setLoading(false)
       }).catch(err => {
         reject(err)
       })
@@ -125,7 +125,6 @@ export function useOrderApi() {
       })
       .then(res => {
         resolve(res?.data)
-        setLoading(false)
       }).catch(err => {
         reject(err)
       })
@@ -142,7 +141,7 @@ export function useOrderApi() {
       })
       .then(res => {
         resolve(res?.data)
-        setLoading(false)
+        
       }).catch(err => {
         reject(err)
       })
@@ -150,16 +149,18 @@ export function useOrderApi() {
   }
 
   const acceptOrderChatTicket = async ({orderId, ticketId, accepted=false}) => {
+    let supportFcm = await messaging().getToken()
     return new Promise((resolve, reject) => {
-      ApiClient.get(`orders/acceptOrderChatSupport`,{
+      ApiClient.post(`orders/acceptOrderChatSupport`,{
         orderId, 
         supportId: user?._id, 
         accepted,
-        ticketId
+        ticketId,
+        supportFcm
       })
       .then(res => {
         resolve(res?.data?.order)
-        setLoading(false)
+        
       }).catch(err => {
         reject(err)
       })
@@ -176,7 +177,7 @@ export function useOrderApi() {
       })
       .then(res => {
         resolve(res?.data)
-        setLoading(false)
+        
       }).catch(err => {
         reject(err)
       })

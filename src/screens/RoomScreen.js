@@ -27,7 +27,7 @@ const ChatScreen = ({ navigation, route }) => {
     getChats
   } = useChatScreen({ navigation, route })
   const { user:userData } = useContext(AuthContext)
-  const { id: orderId, orderNumber } = route.params
+  const { _id: orderId, orderNumber } = route.params
   const [showDialog, setShowDialog] = React.useState(true)
   // const orderId = '65e46486870eb461e752f9f0'
   // const imagePath = images.bowl

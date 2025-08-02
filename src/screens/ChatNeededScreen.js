@@ -12,6 +12,7 @@ import BlinkingChatIcon from './components/BlinkingChatIcon'
 import { AuthContext } from '../Context/AuthProvider'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import Loading from '../components/Loading'
+import { toast } from '../utils/utilities'
 
 const fontColor = { color: 'white' }
 
@@ -49,7 +50,7 @@ const ChatNeededScreen = () => {
         acceptOrderChatTicket({
             orderId: orderData?._id,
             accepted: true,
-            _id: ticketId,
+            ticketId: ticketId,
         }).then(res => {
             toast("Accepted Successfully", 'success')
             let newTicket = {
@@ -61,7 +62,7 @@ const ChatNeededScreen = () => {
                 ...user,
                 orderChat: user?.orderChat?.length ? [...user?.orderChat, newTicket] : [newTicket]
             })
-            setTickets(tickets?.filter(ticket => ticket?._id !== ticketId))
+            setTickets({...tickets, unassignedTickets: tickets?.unassignedTickets?.filter(ticket => ticket?._id !== ticketId)})
         }).catch(err => {
             toast("Failed to accept", 'error')
         }).finally(() => {

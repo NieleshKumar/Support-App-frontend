@@ -560,7 +560,7 @@ const OrderScreen = ({route}) => {
                       width: '48%',
                       marginVertical: 10
                     }}
-                    onPress={openTimeOverlay}
+                    onPress={() => toast('Only Restaurant can accept the order', 'info')}
                   />
                   {/* <OverlayComponent
                     visible={overlayVisible}
