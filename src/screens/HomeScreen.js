@@ -26,6 +26,7 @@ export default function HomeScreen({ navigation }) {
   const [threads, setThreads] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
+  const lastHandledNotificationId = useRef(null);
   const { user, setUser, chatMessages, setChatMessages, setChatRooms, chatRooms, tickets, setTickets,
     activeTab, setActiveTab
   
@@ -96,6 +97,12 @@ export default function HomeScreen({ navigation }) {
   }
 
   const notificationHandler = async (incomingData = {}, initialNotification = false) => {
+    let notificationTimeStamp = incomingData?.timestamp
+    if(
+      lastHandledNotificationId.current === notificationTimeStamp ||
+      (lastHandledNotificationId?.current ?? 0) > notificationTimeStamp
+    ){return}
+    lastHandledNotificationId.current = notificationTimeStamp
     if (incomingData?.type === ORDER_CHAT) {
       displayNotification(remoteMessage)
       let data = incomingData
