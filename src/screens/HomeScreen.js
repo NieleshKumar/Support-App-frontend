@@ -236,13 +236,24 @@ export default function HomeScreen({ navigation }) {
     AsyncStorage.setItem('activeTab', `${activeTab === 0 ? 1 : 0}`)
   }
 
+  const handleSearchSubmit = (text) => {
+    if(text?.length !== 13 || isNaN(text)){
+      toast('Please enter valid order number', 'error')
+    }
+    
+    // setSearchQuery()
+  }
+
   const TabList = ({finalThreads = {}, type = 'chat'}) => {
     return (
       <>
         <Searchbar
           placeholder="Search"
-          onChangeText={setSearchQuery}
+          // onChangeText={setSearchQuery}
+          // onSubmitEditing={handleSearchSubmit}
           value={searchQuery}
+          onFocus={() => navigation.navigate('search')}
+          
         />
         <Accordion title={`Assigned (${finalThreads?.assignedTickets?.length ?? 0})`}>
 

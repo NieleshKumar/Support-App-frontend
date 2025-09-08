@@ -85,6 +85,17 @@ export function useOrderApi() {
     }
   }
 
+  const getOrderInfoByNumber = async (orderId) => {
+    return new Promise((resolve, reject) => {
+      ApiClient.get(`customerSupport/getOrderByNumber/${orderId}`)
+      .then(res => {
+        resolve(res?.data?.order)
+        AsyncStorage.setItem(`order-${orderId}`, JSON.stringify(res?.data?.order))
+      }).catch(err => {
+        reject(err)
+      })
+    })
+  }
   const getOrderInfo = async (orderId) => {
     return new Promise((resolve, reject) => {
       ApiClient.get(`orders/orderInfo/${orderId}`)
@@ -199,7 +210,8 @@ export function useOrderApi() {
     acceptOrderChatTicket,
     closeNoRiderTicket,
     closeOrderChatTicket,
-    noRiderAvailable
+    noRiderAvailable,
+    getOrderInfoByNumber
    
   };
 }

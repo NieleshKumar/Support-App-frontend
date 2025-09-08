@@ -11,6 +11,7 @@ import colors from '../utils/colors';
 import OrderScreen from '../screens/OrderScreen';
 import NoRiderScreen from '../screens/NoRiderScreen';
 import ChatNeededScreen from '../screens/ChatNeededScreen';
+import SearchScreen from '../screens/SearchScreen';
 
 const ChatAppStack = createStackNavigator();
 const ModalStack = createStackNavigator();
@@ -39,6 +40,22 @@ function ChatApp({ navigation }) {
       <ChatAppStack.Screen
         name='Home'
         component={HomeScreen}
+        options={({ navigation }) => ({
+
+          headerRight: () => (
+            <IconButton
+              icon='power'
+              size={28}
+              color='white'
+              iconColor='#ffffff'
+              onPress={() => logout()}
+            />
+          )
+        })}
+      />
+      <ChatAppStack.Screen
+        name='search'
+        component={SearchScreen}
         options={({ navigation }) => ({
 
           headerRight: () => (
