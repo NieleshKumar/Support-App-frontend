@@ -34,7 +34,8 @@ const OrderScreen = ({route}) => {
     getOrderInfo,
     closeNoRiderTicket,
     closeOrderChatTicket,
-    noRiderAvailable
+    noRiderAvailable,
+    riderAvailable
   } = useOrderApi()
   const [orderData, setOrderData] = React.useState(route?.params?.orderData)
   const { user, setUser,tickets, setTickets } = useContext(AuthContext);
@@ -119,6 +120,26 @@ const OrderScreen = ({route}) => {
 
   const cancelOrderFunc = () => {
     toast("Cancel can only be done by the restaurant", 'info')
+  }
+
+  const handleRiderAvailable = () => {
+    setLoading(true)
+    riderAvailable({
+      orderId: orderData?._id,
+    }).then(res => {
+      if (res) {
+        toast("Rider availability updated", 'success')
+        setOrderData({
+          ...orderData,
+          riderUnavailable: false,
+
+        })
+      }
+    }).catch(err => {
+      toast('Something went wrong', 'error')
+    }).finally(() => {
+      setLoading(false)
+    })
   }
 
 
@@ -437,7 +458,31 @@ const OrderScreen = ({route}) => {
                   />
                   </View>
                   <View style={{flexDirection: 'row', justifyContent: 'space-around', flex: 1, width: '100%'}}>
-                {!orderData?.isRiderAssigned && !orderInvalid ? <Button
+                {orderData?.riderUnavailable && !orderInvalid ? <Button
+                    title="Rider Available"
+                    icon={<Icon name='directions-bike' style={{marginLeft: scale(20)}} color={'white'} />}
+                    iconRight
+                    // icon={'message'}
+                   
+                    buttonStyle={{
+                      backgroundColor: colors.primary,
+                      borderColor: colors.darkgreen,
+                      borderRadius: 10,
+                      padding: 18,
+                    }}
+                    titleStyle={{ color: 'white', fontWeight: '500' }}
+                    containerStyle={{
+                      width: '45%',
+                      marginVertical: 10,
+                       justifyContent: 'space-between'
+                    }}
+                    onPress={() => {
+                      // displayBasicNotification()
+                      // navigation.goBack()
+                      handleRiderAvailable()
+                    }}
+                  /> : null}
+                {!orderData?.riderUnavailable && !orderData?.isRiderAssigned && !orderInvalid ? <Button
                     title="Assign Rider"
                     icon={<Icon name='directions-bike' style={{marginLeft: scale(20)}} color={'white'} />}
                     iconRight

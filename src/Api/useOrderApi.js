@@ -56,6 +56,19 @@ export function useOrderApi() {
   };
 
 
+  const riderAvailable = async ({
+    orderId, otp,deliveryCharge
+  }) => {
+
+    try {
+      const res = await ApiClient.put('/orders/riderAvailable',{
+        orderId,
+      })
+      return res.status === 200
+    } catch (e) {
+      return false
+    }
+  }
   const assignExternalRider = async ({
     orderId, otp,deliveryCharge
   }) => {
@@ -211,7 +224,8 @@ export function useOrderApi() {
     closeNoRiderTicket,
     closeOrderChatTicket,
     noRiderAvailable,
-    getOrderInfoByNumber
+    getOrderInfoByNumber,
+    riderAvailable
    
   };
 }
