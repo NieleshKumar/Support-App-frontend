@@ -2,7 +2,7 @@ import { Dimensions, StyleSheet, Text, View, Platform, Image, ActivityIndicator,
 import React, { useContext, useEffect, useState } from 'react'
 import colors from '../utils/colors'
 import { fakeOrder } from '../utils/fakeOrder'
-import CountDown from 'react-native-countdown-component'
+// import CountDown from 'react-native-countdown-component'
 import { getRemainingCookingTime, toast } from '../utils/utilities'
 // import { Icon } from 'react-native-paper'
 import { Button, Icon } from 'react-native-elements'
@@ -18,6 +18,7 @@ import Loading from '../components/Loading'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import ConfirmationDialog from '../components/ConfirmationDialog'
 import { AuthContext } from '../Context/AuthProvider'
+import CountdownTimer from './components/CountdownTimer'
 
 const { height } = Dimensions.get('window')
 
@@ -49,7 +50,7 @@ const OrderScreen = ({route}) => {
   const order = orderData
   const [cancelling, setCancelling] = React.useState(false)
   const [accepting, setAccepting] = React.useState(false)
-  const [preparationTime, setPreparationTime] = React.useState(0)
+  const preparationTime = orderData?.preparationTime ?? "0"
   const [loadingAccept, setLoadingAccept] = React.useState(false)
   const [showBottomSheet, setShowBottomSheet] = React.useState(false)
   const [showBRefundSheet, setShowRefundSheet] = React.useState(false)
@@ -403,6 +404,24 @@ const OrderScreen = ({route}) => {
                   }}
                 />
                 </View>
+
+                
+                <View style={{flexDirection: 'row', marginTop: scale(-20), justifyContent: 'center', alignItems: 'center', flex: 1, width: '100%'}}>
+                {orderData?.isAccepted && (
+                  <>
+                    <Text textColor="gray" bolder center>
+                      Time Left
+                    </Text>
+                    <CountdownTimer 
+                      minutes={totalPrep/60}
+                      blinkOnFinish={true}
+                      alertMinutes={10}
+                      onComplete={() => {
+                      }}
+                    />
+                  </>
+                )}
+                  </View>
                 <View style={{flexDirection: 'row', justifyContent: 'space-around', flex: 1, width: '100%'}}>
                 <Button
                     title="Chat"
@@ -696,11 +715,11 @@ const OrderScreen = ({route}) => {
                 >
                   <Text style={{fontWeight: 700, fontSize: scale(25), color: colors.darkgreen}}  textColor={ colors.darkgreen} bold>
                     { orderData?.isDelivered ? "Delivered" :
+                      orderData?.isRejected ? "Rejected" :
+                      orderData?.isRefunded ? "Refunded" :
+                      orderData?.isCancelled? "Cancelled" :
                       orderData?.isPickedUp ? "Picked Up" :  
                       orderData?.isPrepared ? "Prepared" :
-                      orderData?.isRefunded ? "Refunded" :
-                      orderData?.isRejected ? "Rejected" :
-                      orderData?.isCancelled? "Cancelled" :
                       orderData?.isAccepted ? "Accepted" :
                       orderData?.isPending ? "Pending" :
                       "Status Unknown"
