@@ -183,3 +183,4 @@ export const orderConstants = {
 }
 
 export const orderInfoUrl = `${BASE_URL}orders/orderInfo`
+export const ACCEPTANCE_TIME = 2 // 2 min acceptance limit

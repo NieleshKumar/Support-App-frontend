@@ -285,14 +285,23 @@ export default function HomeScreen({ navigation }) {
 
                   <List.Item
                     title={
-                      <>
+                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <Text style={{ fontWeight: 700, fontSize: scale(18) }} >
                           {' '}{orderId?.slice(0, orderId?.length - 4)}{' '}
                         </Text>
-                        <Text style={{ backgroundColor: colors.darkgreen, color: 'white', padding: scale(5), borderRadius: scale(10), fontWeight: 700, fontSize: scale(25) }}>
+                        <Text style={{ backgroundColor: colors.darkgreen, color: 'white', padding: scale(3), borderRadius: scale(10), fontWeight: 700, fontSize: scale(25) }}>
                           {orderId?.slice(orderId?.length - 4)}
                         </Text>
-                      </>
+                        {/* {orderData?.isAccepted &&
+                          <View>
+                            <CountdownTimer
+                              minutes={totalPrep / 60}
+                              alertMinutes={2}
+                              blinkOnFinish={true}
+                            />
+                          </View>
+                        } */}
+                      </View>
                     }
                     description={item?.chatData?.text}
                     titleNumberOfLines={1}
