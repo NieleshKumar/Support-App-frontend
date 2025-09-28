@@ -79,7 +79,7 @@ export function useOrderApi() {
         otp,
         price: deliveryCharge
       })
-      return res.status === 200
+      return res?.status === 200
     } catch (e) {
       return false
     }

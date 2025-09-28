@@ -156,7 +156,7 @@ const OrderScreen = ({route}) => {
           riderUnavailable: false,
           otp: otp,
           orderStatus: orderConstants.ASSIGNED,
-          externalDeliveryCharge: price,
+          externalDeliveryCharge: deliveryCharge,
         })
       }
     }).catch(res => {
