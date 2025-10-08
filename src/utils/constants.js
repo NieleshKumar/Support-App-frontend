@@ -75,8 +75,8 @@ export const EFFECTS = {
 }
 
 // export const BASE_URL = "http://65.0.71.199/"
-export const BASE_URL = "http://10.0.2.2:3000/"
-// export const BASE_URL = "https://www.fudeaze.com/"
+// export const BASE_URL = "http://10.0.2.2:3000/"
+export const BASE_URL = "https://www.fudeaze.com/"
 export const WORKER_URL = "https://updatemenu.p-vams-kiran.workers.dev/"
 export const GET_CHAT_URL = "https://pub-5cde4534d2f7408caf448dff3ea19539.r2.dev/"
 export const ORDER_CHAT_URL = "https://order-management.p-vams-kiran.workers.dev/"
