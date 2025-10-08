@@ -83,7 +83,7 @@ const NoRiderScreen = () => {
     const slideRejected = () => {
         acceptNoRiderTicket({
             orderId: orderData?._id,
-            accepted: true
+            accepted: false
         }).then(res => {
             toast("Rejected Successfully", 'success')
         }).catch(err => {

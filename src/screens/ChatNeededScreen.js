@@ -74,7 +74,7 @@ const ChatNeededScreen = () => {
     const slideRejected = () => {
         acceptOrderChatTicket({
             orderId: orderData?._id,
-            accepted: true
+            accepted: false
         }).then(res => {
             toast("Rejected Successfully", 'success')
         }).catch(err => {

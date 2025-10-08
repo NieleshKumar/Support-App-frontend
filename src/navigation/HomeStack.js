@@ -12,6 +12,8 @@ import OrderScreen from '../screens/OrderScreen';
 import NoRiderScreen from '../screens/NoRiderScreen';
 import ChatNeededScreen from '../screens/ChatNeededScreen';
 import SearchScreen from '../screens/SearchScreen';
+import OrderAcceptanceScreen from '../screens/OrderAcceptanceScreen';
+import IncomingOrderScreen from '../screens/IncomingOrderScreen';
 
 const ChatAppStack = createStackNavigator();
 const ModalStack = createStackNavigator();
@@ -108,6 +110,15 @@ function ChatApp({ navigation }) {
         })}
       />
       <ChatAppStack.Screen
+        name='OrderAcceptanceScreen'
+        component={OrderAcceptanceScreen}
+        options={({ route, navigation }) => ({
+          headerShown: false,
+          title: route?.params?.title,
+          
+        })}
+      />
+      <ChatAppStack.Screen
         name='Order'
         component={OrderScreen}
         options={({ route, navigation }) => ({
@@ -120,6 +131,26 @@ function ChatApp({ navigation }) {
               background={'white'}
               style={{ marginRight: 10, backgroundColor: 'red' }}
               onPress={() => navigation.navigate('Order', { thread: route })}
+            >
+              View order
+            </Button>
+          ),
+
+        })}
+      />
+      <ChatAppStack.Screen
+        name='IncomingOrderScreen'
+        component={IncomingOrderScreen}
+        options={({ route, navigation }) => ({
+          title: route.params.title,
+          headerRight: () => (
+            <Button
+              mode='contained'
+              contentStyle={{ backgroundColor: 'white' }}
+              labelStyle={{ color: colors.primary }}
+              background={'white'}
+              style={{ marginRight: 10, backgroundColor: 'red' }}
+              onPress={() => navigation.navigate('IncomingOrderScreen', { thread: route })}
             >
               View order
             </Button>

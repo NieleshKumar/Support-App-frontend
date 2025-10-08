@@ -5,7 +5,10 @@ import { scale } from '../../utils/scaling';
 import { Text } from 'react-native';
 import colors from '../../utils/colors';
 
-const BlinkingChatIcon = () => {
+const BlinkingChatIcon = ({
+    icon = null,
+    overlayIcon = null
+}) => {
     const blinkAnim = useRef(new Animated.Value(1)).current;
 
     useEffect(() => {
@@ -27,19 +30,19 @@ const BlinkingChatIcon = () => {
 
     return (
         <View style={styles.container}>
-            <Icon
+            {icon ?? <Icon
                 name='message'
                 type='material'
                 size={150}
                 color='white'
-            />
+            />}
             <Animated.View style={[styles.overlay, { opacity: blinkAnim }]}>
-                <Icon
+                {overlayIcon ?? <Icon
                     name="info"
                     // type="material-community"
                     size={75}
                     color="red"
-                />
+                />}
                 
             </Animated.View>
         </View>

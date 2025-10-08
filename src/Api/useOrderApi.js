@@ -139,9 +139,42 @@ export function useOrderApi() {
     })
   }
 
+  const acceptorderNotAcceptedTicket = async ({orderId, ticketId, accepted=false}) => {
+    let supportFcm = await messaging().getToken()
+    return new Promise((resolve, reject) => {
+      ApiClient.post(`orders/acceptOrderNotAcceptedSupport`,{
+        orderId, 
+        supportId: user?._id, 
+        accepted,
+        ticketId,
+        supportFcm
+      })
+      .then(res => {
+        resolve(res?.data?.order)
+      }).catch(err => {
+        reject(err)
+      })
+    })
+  }
+
   const closeNoRiderTicket = async ({orderId, ticketId, accepted=false}) => {
     return new Promise((resolve, reject) => {
       ApiClient.post(`orders/closeNoRiderSupport`,{
+        orderId, 
+        supportId: user?._id, 
+        accepted,
+        ticketId
+      })
+      .then(res => {
+        resolve(res?.data)
+      }).catch(err => {
+        reject(err)
+      })
+    })
+  }
+  const closeOrderNotAcceptedTicket = async ({orderId, ticketId, accepted=false}) => {
+    return new Promise((resolve, reject) => {
+      ApiClient.post(`orders/closeOrderNotAcceptedSupport`,{
         orderId, 
         supportId: user?._id, 
         accepted,
@@ -225,7 +258,9 @@ export function useOrderApi() {
     closeOrderChatTicket,
     noRiderAvailable,
     getOrderInfoByNumber,
-    riderAvailable
+    riderAvailable,
+    acceptorderNotAcceptedTicket,
+    closeOrderNotAcceptedTicket
    
   };
 }

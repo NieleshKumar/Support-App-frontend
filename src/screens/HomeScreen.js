@@ -3,7 +3,7 @@ import { View, StyleSheet, FlatList, TouchableOpacity, Text, Alert, RefreshContr
 import { List, Divider, Searchbar } from 'react-native-paper';
 import Loading from '../components/Loading';
 import useStatsBar from '../utils/useStatusBar';
-import { CHAT_NEEDED, EFFECTS, NO_RIDER, ORDER_CHAT, sampleThreads } from '../utils/constants';
+import { CHAT_NEEDED, EFFECTS, NO_RIDER, ORDER_ACCEPTANCE, ORDER_CHAT, sampleThreads } from '../utils/constants';
 import messaging from '@react-native-firebase/messaging'
 import LabeledSwitch from '../components/LabeledSwitch';
 import colors from '../utils/colors';
@@ -33,7 +33,7 @@ export default function HomeScreen({ navigation }) {
   } = useContext(AuthContext);
 
 
-  const [isAvailable, setIsAvailable] = useState(user?.available)
+  const [isAvailable, setIsAvailable] = useState(false)
 
   const { toggleAvailable, getSupportTickets } = useAuthApi()
 
@@ -50,6 +50,12 @@ export default function HomeScreen({ navigation }) {
       setLoading(false)
     })
   }
+
+  useEffect(() => {
+      messaging().getToken().then(token => {
+          setIsAvailable(token === user?.fcmToken && user?.available)
+      })
+  },[user])
 
 
   useEffect(() => {
@@ -72,7 +78,8 @@ export default function HomeScreen({ navigation }) {
   const handleAvailable = async (available) => {
     const res = await toggleAvailable(available)
     if (res) {
-      setUser({ ...user, status: isAvailable ? "AVAILABLE" : "OFFLINE", available: isAvailable })
+      let fcmToken = await messaging().getToken()
+      setUser({ ...user, status: available ? "AVAILABLE" : "OFFLINE", available, fcmToken })
       toast('Availability Updated', 'success')
       setIsAvailable(available)
     } else {
@@ -158,6 +165,21 @@ export default function HomeScreen({ navigation }) {
       }).catch(err => {
         toast('Something went wrong', 'error')
       })
+    }else if(incomingData?.type  === ORDER_ACCEPTANCE){
+      let token = incomingData?.data?.token
+      let orderId = incomingData?.orderId
+      const ticketId = incomingData?.ticketId
+      getOrderInfo(orderId).then((res) => {
+        let orderData = res
+        if(initialNotification){
+          navigation.navigate('OrderAcceptanceScreen', { orderData, ticketId })
+        }else{
+          displayNotification(incomingData,() => navigation.navigate('OrderAcceptanceScreen', { orderData, ticketId }))
+        }
+        
+      }).catch(err => {
+        toast('Something went wrong', 'error')
+      })
     }
   }
 
@@ -216,7 +238,7 @@ export default function HomeScreen({ navigation }) {
     return {
       assignedTickets,
       unassignedTickets,
-      count: assignedTickets?.length + unassignedTickets?.length, 
+      count: (assignedTickets?.length ?? 0) + (unassignedTickets?.length ?? 0), 
     }
   }, [activeTab, tickets, user])
   const finalThreadsRiders = useMemo(() => {
@@ -227,9 +249,21 @@ export default function HomeScreen({ navigation }) {
     return {
       assignedTickets,
       unassignedTickets,
-      count: assignedTickets?.length + unassignedTickets?.length,
+      count: (assignedTickets?.length ?? 0) + (unassignedTickets?.length ?? 0),
     }
   }, [activeTab, tickets, user])
+
+
+  const finalThreadsOrderAcceptance = useMemo(() => {
+    // let assignedTickets = tickets?.assignedTickets?.filter(thread => thread?.type === (activeTab === 0 ? 'orderChat' : 'noRider'))
+    let assignedTickets = user?.orderAcceptance
+    let unassignedTickets = tickets?.unassignedTickets?.filter(thread => thread?.type === 'orderAcceptance')
+    return {
+      assignedTickets,
+      unassignedTickets,
+      count: (assignedTickets?.length ?? 0) + (unassignedTickets?.length ?? 0),
+    }
+  })
 
   const onTabChange = () => {
     setActiveTab(activeTab === 0 ? 1 : 0)
@@ -280,7 +314,10 @@ export default function HomeScreen({ navigation }) {
               let orderId = `${item?.orderNumber}` ?? ''
               return (
                 <TouchableOpacity
-                  onPress={() => navigation.navigate(type === 'chat' ? 'Room' : 'Order', { _id: item?.orderId, id: item?.id, orderNumber: item?.orderId, title: item?.title, ticketId:item?._id, firstScreen: true })}
+                  onPress={() => navigation.navigate(
+                    type === 'chat' ? 'Room' : type === 'rider' ? 'Order' : 'IncomingOrderScreen', 
+                    
+                    { _id: item?.orderId, id: item?.id, orderNumber: item?.orderId, title: item?.title, ticketId:item?._id, firstScreen: true })}
                 >
 
                   <List.Item
@@ -342,7 +379,7 @@ export default function HomeScreen({ navigation }) {
               return (
                 <TouchableOpacity
                   onPress={() => {
-                    navigation.navigate(type === 'chat' ? "ChatNeededScreen" :'NoRider', { ticketId: item?._id, _id : item?.orderId })
+                    navigation.navigate(type === 'chat' ? "ChatNeededScreen" : type === 'order' ? 'OrderAcceptanceScreen' : 'NoRider', { ticketId: item?._id, _id : item?.orderId })
                     // navigation.navigate(activeTab === 0 ? 'Room' : 'Order', { _id: item?.orderId, id: item?.id, orderNumber: item?.orderId, title: item?.title, firstScreen: true })
                   }
                   }
@@ -383,6 +420,7 @@ export default function HomeScreen({ navigation }) {
 
   const RiderTab = () => <TabList finalThreads={finalThreadsRiders} type='rider'/>
   const ChatTab = () => <TabList finalThreads={finalThreadsChat} type='chat' />
+  const OrderTab = () => <TabList finalThreads={finalThreadsOrderAcceptance} type='order' />
 
 
 
@@ -404,16 +442,17 @@ export default function HomeScreen({ navigation }) {
         />
       </View>
       <SlidingTabBar
-        tabs={[
-          `Chat Support (${finalThreadsChat?.count})`, 
-          `No Rider (${finalThreadsRiders?.count})`
-        ]}
-        onTabChange={onTabChange}
-        tab1={
-          <ChatTab />
-        }
-        tab2={<RiderTab />}
-      />
+  tabs={[
+    `Chat Support (${finalThreadsChat?.count})`,
+    `No Rider (${finalThreadsRiders?.count})`,
+    `Not Accepted (${finalThreadsOrderAcceptance?.count})`,
+  ]}
+  tabContents={[
+    <ChatTab />,
+    <RiderTab />,
+    <OrderTab />,
+  ]}
+  onTabChange={(index) => {}}/>
         </>
       }
       />
