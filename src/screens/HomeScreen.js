@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext, useMemo, useRef } from 'react';
-import { View, StyleSheet, FlatList, TouchableOpacity, Text, Alert, RefreshControl, AppState } from 'react-native';
+import { View, StyleSheet, FlatList, TouchableOpacity, Text, Alert, RefreshControl, AppState, Dimensions } from 'react-native';
 import { List, Divider, Searchbar } from 'react-native-paper';
 import Loading from '../components/Loading';
 import useStatsBar from '../utils/useStatusBar';
@@ -19,6 +19,8 @@ import Accordion from './components/Accordion';
 import { displayNotification } from '../../utilities/displayNotification';
 import { useOrderApi } from '../Api/useOrderApi';
 import { useFocusEffect } from '@react-navigation/native';
+
+const {width} = Dimensions.get('window');
 
 export default function HomeScreen({ navigation }) {
   // useStatsBar('light-content');
@@ -50,6 +52,8 @@ export default function HomeScreen({ navigation }) {
       setLoading(false)
     })
   }
+
+  console.log(tickets)
 
   useEffect(() => {
       messaging().getToken().then(token => {
@@ -432,33 +436,56 @@ export default function HomeScreen({ navigation }) {
     <View style={styles.container}>
       <FlatList 
       data={[]}
+      style={{ flex: 1, width: width,       }}
       refreshControl={<RefreshControl onRefresh={handleGetTickets} />}
-      ListHeaderComponent={
-        <>
-        <View style={{ margin: scale(10), alignItems: 'center' }}>
-        <LabeledSwitch
-          onColor={colors.primary}
-          offColor={'red'}
-          onText='ONLINE'
-          offText='OFFLINE'
-          value={isAvailable}
-          setValue={handleAvailable}
-        />
-      </View>
-      <SlidingTabBar
-  tabs={[
-    `Chat Support (${finalThreadsChat?.count})`,
-    `No Rider (${finalThreadsRiders?.count})`,
-    `Not Accepted (${finalThreadsOrderAcceptance?.count})`,
-  ]}
-  tabContents={[
-    <ChatTab />,
-    <RiderTab />,
-    <OrderTab />,
-  ]}
-  onTabChange={(index) => {}}/>
-        </>
-      }
+        ListHeaderComponent={
+          <>
+            <View style={{ margin: scale(10), alignItems: 'center' }}>
+              <LabeledSwitch
+                onColor={colors.primary}
+                offColor={'red'}
+                onText='ONLINE'
+                offText='OFFLINE'
+                value={isAvailable}
+                setValue={handleAvailable}
+              />
+            </View>
+            <View
+  style={{
+    flexDirection: 'row',
+    // flexWrap: 'wrap', // ✅ allows text to wrap to next line
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: scale(10),
+    paddingRight: scale(50),
+    paddingVertical: scale(5),
+  }}
+>
+  <Text style={{ fontSize: scale(12),fontWeight: 400, }}>
+    Live Orders: {tickets?.liveOrdersCount ?? 0}
+  </Text>
+  <Text style={{ fontSize: scale(12), fontWeight: 400, }}>
+    Live Riders: {tickets?.liveRidersCount ?? 0}
+  </Text>
+  <Text style={{ fontSize: scale(12), fontWeight: 400, }}>
+    Live Tickets: {tickets?.ticketsCount ?? 0}
+  </Text>
+</View>
+
+            <SlidingTabBar
+              tabs={[
+                `Chat Support (${finalThreadsChat?.count})`,
+                `No Rider (${finalThreadsRiders?.count})`,
+                `Not Accepted (${finalThreadsOrderAcceptance?.count})`,
+              ]}
+              tabContents={[
+                <ChatTab />,
+                <RiderTab />,
+                <OrderTab />,
+              ]}
+              onTabChange={(index) => { }} />
+          </>
+        }
       />
 
 
