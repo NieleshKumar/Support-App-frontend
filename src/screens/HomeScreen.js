@@ -53,7 +53,6 @@ export default function HomeScreen({ navigation }) {
     })
   }
 
-  console.log(tickets)
 
   useEffect(() => {
       messaging().getToken().then(token => {
