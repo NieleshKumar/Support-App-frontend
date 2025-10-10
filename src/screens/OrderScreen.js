@@ -39,6 +39,7 @@ const OrderScreen = ({route}) => {
     riderAvailable
   } = useOrderApi()
   const [orderData, setOrderData] = React.useState(route?.params?.orderData)
+  const isChat = route?.params?.type === 'chat'
   const { user, setUser,tickets, setTickets } = useContext(AuthContext);
   const ticketId = route?.params?.ticketId
   const [loading, setLoading] = useState(false)
@@ -201,7 +202,7 @@ const OrderScreen = ({route}) => {
   const handleDialogClose = (value) => {
     setShowCloseDialog(false)
     if( value){
-      if(!route?.params?.firstScreen){
+      if(isChat){
         closeOrderChatTicket({
           orderId: orderData?._id,
           ticketId

@@ -226,7 +226,7 @@ export function useOrderApi() {
 
   const closeOrderChatTicket = async ({orderId, ticketId, accepted=false}) => {
     return new Promise((resolve, reject) => {
-      ApiClient.get(`orders/closeOrderChatSupport`,{
+      ApiClient.post(`orders/closeOrderChatSupport`,{
         orderId, 
         supportId: user?._id, 
         accepted,

@@ -83,7 +83,7 @@ function ChatApp({ navigation }) {
               labelStyle={{ color: colors.primary }}
               style={{ marginRight: 10, backgroundColor: 'red' }}
               onPress={() =>
-                navigation.navigate('Order', { ...route?.params })
+                navigation.navigate('Order', { ...route?.params, type: 'chat' })
               }
             >
               View order

@@ -5,6 +5,7 @@ import { Button } from 'react-native-elements'
 import colors from '../../utils/colors'
 import { scale } from '../../utils/scaling'
 import { rupeeSymbol } from '../../utils/constants'
+import { roundNumber } from '../../../utilities/commonUtilities'
 
 export default function OrderDetails({ orderData }) {
   const { orderId, user, deliveryAddress } = orderData
@@ -129,21 +130,53 @@ export default function OrderDetails({ orderData }) {
   )
 }
 export function OrderItems({ orderData }) {
-  const {
-    items,
-    orderAmount,
-    tipping,
-    deliveryCharges,
-    taxationAmount
-  } = orderData
+
+  const items = orderData?.items
+  const orderAmount = orderData?.orderAmount
+  const tipping = orderData?.tipping
+  const deliveryCharges = orderData?.deliveryCharges
   let subTotal = orderData?.billBreakDown?.foodTotal
-  const ItemQuantity = ({ title, quantity, addOns = null, variant = null, item }) => {
+  const ItemQuantity = ({ title, quantity, variant = null, item }) => {
+    
+    
+    let addOnType = item?.addOns?.type
+    let addOns = []
+    const extraParcelCharge = item?.extraParcelCharge ?? item?.itemData?.extraParcelCharge ?? 0
+    
+    if(addOnType === 'variant'){
+      item?.addOns?.selectedVariants?.forEach((val, index) => {
+      addOns.push(item?.itemData?.variant?.[val])
+      })
+    }else if(addOnType === 'ingredients'){
+      addOns = item?.addOns?.selectedIngredients?.map((val, gIndex) => {
+        let setAddon = []
+        val?.forEach((val, iIndex) => {
+          let data = item?.itemData?.ingredientGroups?.[gIndex]?.ingredients?.[val]
+          if(data){
+            setAddon.push(data)
+          }
+        })
+        return setAddon
+      })
+    }else if(addOnType === 'combos'){
+      addOns = item?.addOns?.selectedCombos?.map((val, gIndex) => {
+        let setAddon = []
+        val?.forEach((val, iIndex) => {
+          let data = item?.itemData?.comboGroups?.[gIndex]?.combos?.[val]
+          if(data){
+            setAddon.push(data)
+          }
+        })
+        return setAddon
+      })
+
+    }
     return (
       <View style={{borderBottomWidth: scale(0.5),padding: scale(5)}}>
       <View style={[styles.itemRowBar, {borderBottomWidth: 0}]}>
         <Text
-        // style={{flex: 0.75}}
-        style={{flex: 0.75, fontWeight: 600, fontSize: scale(15)}} 
+        style={{flex: 0.75}}
+          H4
           numberOfLines={2}
           ellipsizeMode={'tail'}
           textColor={colors.fontMainColor}
@@ -151,13 +184,49 @@ export function OrderItems({ orderData }) {
           {`${title}`}
         </Text>
         <Text
-          style={{fontWeight: 600, fontSize: scale(15)}} >{`x${quantity}`}</Text>
-        <Text style={{ fontWeight: 600, fontSize: scale(15)}} >{variant?.price ? `${rupeeSymbol}${variant?.price}` : item?.price}</Text>
+          bold>{`x${quantity}`}</Text>
+        <Text H6>{variant?.price ? `${rupeeSymbol}${roundNumber(variant?.price)}` : roundNumber(item?.price)}</Text>
       </View>
-        {addOns &&
-          addOns.map((addOnGroup, gIndex) => {
+      {extraParcelCharge ?  <View style={[styles.itemRowBar, {borderBottomWidth: 0}]}>
+        <Text
+        style={{flex: 0.75}}
+          H5
+          numberOfLines={2}
+          ellipsizeMode={'tail'}
+          textColor={colors.fontMainColor}
+          >
+          {`(Parcel Charges)`}
+        </Text>
+        <Text
+          bold>{`x${quantity}`}</Text>
+        <Text H6>{variant?.price ? `${rupeeSymbol}${roundNumber(extraParcelCharge)}` : roundNumber(extraParcelCharge)}</Text>
+      </View> : null}
+        {addOns?.length &&
+
+        addOnType === 'variant' ? addOns?.map((addOn, index) => {
+
+          return (
+            <View key={index} style={[styles.itemRowBar, {borderBottomWidth: 0, marginLeft: scale(10)}]}>
+              <Text
+              numberOfLines={2}
+              ellipsizeMode={'tail'}
+                H5
+                style={{flex: 0.75}}
+                textColor={colors.fontMainColor}
+                bold>
+                {`(variant : ${addOn?.name})`}
+              </Text>
+              {/* <Text
+                bold>{`x${1}`}</Text>
+              <Text H6>{addOn?.price ? `${rupeeSymbol}${addOn?.price}` : item?.price}</Text> */}
+            </View>
+          )
+        }):
+
+          addOns?.map((addOnGroup, gIndex) => {
             return(
-              <>
+              <View style={{marginLeft: scale(10)}}>
+              <Text H5 bold>set {gIndex +  1} : </Text>
               {
                 addOnGroup?.map((addOn,aIndex) => {
                   return (
@@ -165,19 +234,20 @@ export function OrderItems({ orderData }) {
                     <Text
                     numberOfLines={2}
                     ellipsizeMode={'tail'}
-                      H5
-                      style={{fontWeight: 600, fontSize: scale(15)}}
+                      body3
+                      style={{flex: 0.75}}
                       textColor={colors.fontMainColor}
                       bold>
                       {`${addOn?.name}`}
                     </Text>
-                    <Text style={{fontWeight: 600, fontSize: scale(15)}}>{`x${1}`}</Text>
-                    <Text style={{fontWeight: 600, fontSize: scale(15)}}>{addOn?.price ? `${rupeeSymbol}${addOn?.price}` : item?.price}</Text>
+                    <Text
+                      bold>{`x${1}`}</Text>
+                    <Text H6>{addOn?.price ? `${rupeeSymbol}${roundNumber(addOn?.price)}` : roundNumber(item?.price)}</Text>
                   </View>
                   )
                 })
               }
-              </>
+              </View>
             )
              
           })}
@@ -211,10 +281,12 @@ export function OrderItems({ orderData }) {
         borderTopWidth: scale(1),
         borderBottomWidth: scale(1)
       }}>
-        <Text style={{flex: 0.75, fontWeight: 600, fontSize: scale(15)}}>
+        <Text H5 bold>
           Cooking Instructions:
         </Text>
-        <Text style={{flex: 0.75, fontWeight: 600, fontSize: scale(15), marginTop: scale(10)}} >
+        <Text H5 style={{
+          marginTop: scale(10)
+        }}>
           {orderData?.cookingInstructions}
         </Text>
       </View>
@@ -223,11 +295,11 @@ export function OrderItems({ orderData }) {
           H6
           textColor={colors.fontSecondColor}
           bold
-          style={[styles.itemHeading, { fontWeight: 600, fontSize: scale(15), }]}>
+          style={styles.itemHeading}>
           Subtotal
         </Text>
-        <Text style={[styles.itemText, styles.bold]}>
-          {`${rupeeSymbol}${subTotal}`}
+        <Text bold style={styles.itemText}>
+          {`${rupeeSymbol}${roundNumber(subTotal)}`}
         </Text>
       </View>
 
@@ -236,11 +308,11 @@ export function OrderItems({ orderData }) {
           H6
           textColor={colors.fontSecondColor}
           bold
-          style={[styles.itemHeading,  styles.bold]}>
+          style={styles.itemHeading}>
           Tip
         </Text>
-        <Text bold style={[styles.itemText,  styles.bold]}>
-          {`${rupeeSymbol}${tipping}`}
+        <Text bold style={styles.itemText}>
+          {`${rupeeSymbol}${roundNumber(tipping)}`}
         </Text>
       </View>
       <View style={styles.itemRow}>
@@ -252,7 +324,7 @@ export function OrderItems({ orderData }) {
           CGST
         </Text>
         <Text bold style={styles.itemText}>
-          {`${rupeeSymbol}${orderData?.billBreakDown?.gst?.CGST}`}
+          {`${rupeeSymbol}${Number(orderData?.billBreakDown?.gst?.CGST ?? 0).toFixed(2)}`}
         </Text>
       </View>
       <View style={styles.itemRow}>
@@ -264,7 +336,7 @@ export function OrderItems({ orderData }) {
           SGST
         </Text>
         <Text bold style={styles.itemText}>
-          {`${rupeeSymbol}${orderData?.billBreakDown?.gst?.SGST}`}
+          {`${rupeeSymbol}${Number(orderData?.billBreakDown?.gst?.SGST ?? 0).toFixed(2)}`}
         </Text>
       </View>
       <View style={styles.itemRow}>
@@ -276,7 +348,7 @@ export function OrderItems({ orderData }) {
           Delivery Charges
         </Text>
         <Text bold style={styles.itemText}>
-          {`${rupeeSymbol}${deliveryCharges}`}
+          {`${rupeeSymbol}${roundNumber(deliveryCharges)}`}
         </Text>
       </View>
       <View style={styles.itemRow}>
@@ -288,7 +360,7 @@ export function OrderItems({ orderData }) {
           Discount Amount
         </Text>
         <Text bold style={styles.itemText}>
-          {`${rupeeSymbol}${orderData?.billBreakDown?.appliedDiscount}`}
+          {`${rupeeSymbol}${roundNumber(orderData?.billBreakDown?.appliedDiscount)}`}
         </Text>
       </View>
 
@@ -298,10 +370,22 @@ export function OrderItems({ orderData }) {
           textColor={colors.fontSecondColor}
           bold
           style={styles.itemHeading}>
-          ({orderData?.billBreakDown?.discountPromo})
+          ({roundNumber(orderData?.billBreakDown?.discountPromo)})
         </Text>
         
       </View>
+      {orderData?.billBreakDown?.restOrderManagementCharges ? <View style={styles.itemRow}>
+        <Text
+          H6
+          textColor={colors.fontSecondColor}
+          bold
+          style={styles.itemHeading}>
+          Order management Charges
+        </Text>
+        <Text bold style={styles.itemText}>
+          {`${rupeeSymbol}${roundNumber(orderData?.billBreakDown?.restOrderManagementCharges)}`}
+        </Text>
+      </View> : null}
       <View style={styles.itemRow}>
         <Text
           H6
@@ -311,7 +395,7 @@ export function OrderItems({ orderData }) {
           Amount paid by customer
         </Text>
         <Text bold style={styles.itemText}>
-          {`${rupeeSymbol}${orderData?.billBreakDown?.orderAmount}`}
+          {`${rupeeSymbol}${roundNumber(orderData?.billBreakDown?.orderAmount)}`}
         </Text>
       </View>
 
@@ -326,7 +410,7 @@ export function OrderItems({ orderData }) {
           Restaurant Share
         </Text>
         <Text bolder H4 style={styles.itemText}>
-          {`${rupeeSymbol}${orderData?.billBreakDown?.restaurantTotal}`}
+          {`${rupeeSymbol}${roundNumber(orderData?.billBreakDown?.restaurantShare)}`}
         </Text>
       </View>
       <View style={styles.itemRow}>
