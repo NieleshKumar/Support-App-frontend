@@ -74,6 +74,10 @@ export default function HomeScreen({ navigation }) {
 
   // }, [chatRooms]);
 
+  useEffect(() => {
+    notifee.requestPermission()
+  },[])
+
 
   const handleAvailable = async (available) => {
     const res = await toggleAvailable(available)
